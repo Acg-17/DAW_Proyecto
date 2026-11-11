@@ -76,3 +76,67 @@ function calcularTarifaFolleto($paginas = 3, $color = false, $resolucion = 300, 
         'costeTotal'     => $costeTotal
     ];
 }
+
+/**
+ * Inicia la sesión PHP si aún no se ha iniciado.
+ */
+function iniciarSesionSegura()
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+}
+
+/**
+ * Busca los datos de un usuario por su nombre de usuario en datos_usuarios.php.
+ *
+ * @param string $login
+ * @return array|null
+ */
+function buscarUsuarioPorLogin($login)
+{
+    if (empty($login)) {
+        return null;
+    }
+    $usuarios = require(__DIR__ . '/datos_usuarios.php');
+    foreach ($usuarios as $u) {
+        if (strcasecmp($u['usuario'], $login) === 0) {
+            return $u;
+        }
+    }
+    return null;
+}
+
+/**
+ * Genera el saludo dinámico según la franja horaria del servidor.
+ * Franjas horarias estrictas:
+ * - De 06:00 a 11:59: "Buenos días, Pepito."
+ * - De 12:00 a 15:59: "Hola, Pepito."
+ * - De 16:00 a 19:59: "Buenas tardes, Pepito."
+ * - De 20:00 a 05:59: "Buenas noches, Pepito."
+ *
+ * @param string $nombre
+ * @return string
+ */
+function obtenerSaludoHorario($nombre = 'Usuario')
+{
+    $hora = (int)date('G');    // 0 a 23
+    $minuto = (int)date('i');  // 0 a 59
+    $minutosTotales = $hora * 60 + $minuto;
+
+    // 06:00 (360) a 11:59 (719)
+    if ($minutosTotales >= 360 && $minutosTotales <= 719) {
+        return 'Buenos días, ' . e($nombre) . '.';
+    }
+    // 12:00 (720) a 15:59 (959)
+    if ($minutosTotales >= 720 && $minutosTotales <= 959) {
+        return 'Hola, ' . e($nombre) . '.';
+    }
+    // 16:00 (960) a 19:59 (1199)
+    if ($minutosTotales >= 960 && $minutosTotales <= 1199) {
+        return 'Buenas tardes, ' . e($nombre) . '.';
+    }
+    // 20:00 a 05:59
+    return 'Buenas noches, ' . e($nombre) . '.';
+}
+

@@ -1,18 +1,22 @@
 <?php
 /**
  * Página de Control de Acceso - HabitaQ
+ * Procesa el inicio de sesión mediante sesiones PHP y gestiona la cookie de persistencia (90 días).
  */
 require_once(__DIR__ . '/../php/funciones.php');
+iniciarSesionSegura();
+
 $usuariosPermitidos = require(__DIR__ . '/../php/datos_usuarios.php');
 
-// Recoger datos por POST (o GET por fallback)
-$username = isset($_POST['username']) ? trim($_POST['username']) : (isset($_GET['username']) ? trim($_GET['username']) : '');
-$password = isset($_POST['password']) ? trim($_POST['password']) : (isset($_GET['password']) ? trim($_GET['password']) : '');
+// Recoger datos enviados por el formulario
+$username = isset($_POST['username']) ? trim($_POST['username']) : '';
+$password = isset($_POST['password']) ? trim($_POST['password']) : '';
+$recordar = isset($_POST['recordar']);
 
 // 1. Validación de campos obligatorios
 if ($username === '' || $password === '') {
-    $mensajeError = urlencode('Debes introducir el nombre de usuario y la contraseña (no se permiten campos vacíos ni únicamente espacios).');
-    header("Location: index.php?error=$mensajeError&user=" . urlencode($username));
+    $mensajeError = urlencode('Debes introducir el nombre de usuario y la contraseña.');
+    header('Location: index.php?error=' . $mensajeError . '&user=' . urlencode($username));
     exit;
 }
 
@@ -25,12 +29,32 @@ foreach ($usuariosPermitidos as $u) {
     }
 }
 
-// 3. Redirección según resultado
+// 3. Resultado de la autenticación
 if ($usuarioEncontrado !== null) {
-    header("Location: menuUsuario.php?usuario=" . urlencode($usuarioEncontrado['usuario']));
+    // Inicializar sesión de usuario
+    session_regenerate_id(true);
+    $_SESSION['usuario'] = $usuarioEncontrado['usuario'];
+    $_SESSION['nombre']  = $usuarioEncontrado['nombre'];
+    $_SESSION['estilo']  = $usuarioEncontrado['estilo'] ?? 'variables.css';
+
+    // 4. Gestión de la opción "Recordarme en este equipo" (Cookies estrictas de 90 días sin sliding expiration)
+    if ($recordar) {
+        $duracionSegundos = 90 * 24 * 60 * 60; // 90 días exactos
+        $expira = time() + $duracionSegundos;
+
+        // Guardar nombre de usuario y marca de expiración
+        setcookie('habitaq_recordar', $usuarioEncontrado['usuario'], $expira, '/', '', false, true);
+        setcookie('habitaq_expira', (string)$expira, $expira, '/', '', false, true);
+
+        // Registrar la fecha y hora del acceso para la "última visita"
+        setcookie('habitaq_ultima_visita', date('d/m/Y \a \l\a\s H:i'), $expira, '/', '', false, true);
+    }
+
+    // Redirección a la zona privada
+    header('Location: menuUsuario.php');
     exit;
 } else {
-    $mensajeError = urlencode('Nombre de usuario o contraseña incorrectos. Comprueba tus datos o regístrate si no tienes cuenta.');
-    header("Location: index.php?error=$mensajeError&user=" . urlencode($username));
+    $mensajeError = urlencode('Nombre de usuario o contraseña incorrectos.');
+    header('Location: index.php?error=' . $mensajeError . '&user=' . urlencode($username));
     exit;
 }

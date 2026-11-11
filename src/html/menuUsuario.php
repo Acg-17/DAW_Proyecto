@@ -1,33 +1,25 @@
 <?php
 /**
  * Página de Menú de Usuario Registrado - HabitaQ
+ * Incorpora saludo dinámico según franja horaria (Práctica 8).
  */
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
+
 $usuarios = require(__DIR__ . '/../php/datos_usuarios.php');
 
-if ($usuarioActual === '') {
-    $usuarioActual = 'Pau';
-}
-
-// Buscar datos del usuario
-$datosUsuario = null;
-foreach ($usuarios as $u) {
-    if (strcasecmp($u['usuario'], $usuarioActual) === 0) {
-        $datosUsuario = $u;
-        break;
-    }
-}
+// Buscar datos del usuario autenticado
+$datosUsuario = buscarUsuarioPorLogin($usuarioActual);
 if ($datosUsuario === null) {
-    $datosUsuario = $usuarios[0]; // Fallback al primer usuario
+    $datosUsuario = $usuarios[0];
 }
 
 // Mensaje de actualización simulada si se envía el formulario
 $mensajeExito = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion']) && $_POST['accion'] === 'actualizar') {
     $datosUsuario['nombre'] = isset($_POST['nombre']) ? trim($_POST['nombre']) : $datosUsuario['nombre'];
-    $datosUsuario['email'] = isset($_POST['email']) ? trim($_POST['email']) : $datosUsuario['email'];
-    $datosUsuario['sexo'] = isset($_POST['sexo']) ? trim($_POST['sexo']) : $datosUsuario['sexo'];
+    $datosUsuario['email']  = isset($_POST['email']) ? trim($_POST['email']) : $datosUsuario['email'];
+    $datosUsuario['sexo']   = isset($_POST['sexo']) ? trim($_POST['sexo']) : $datosUsuario['sexo'];
     $datosUsuario['ciudad'] = isset($_POST['ciudad']) ? trim($_POST['ciudad']) : $datosUsuario['ciudad'];
     $mensajeExito = 'Tus datos personales se han actualizado correctamente.';
 }
@@ -41,7 +33,9 @@ require_once(__DIR__ . '/../php/inicio.php');
 
     <main id="contenido-principal">
         <section id="userSection">
-            <h2><i class="fa-solid fa-id-card" role="img" aria-label="Perfil"></i> Información del usuario registrado</h2>
+            <!-- Saludo dinámico según franja horaria del servidor (Requisito Práctica 8) -->
+            <h2><i class="fa-solid fa-id-card" role="img" aria-label="Perfil"></i> <?= obtenerSaludoHorario($datosUsuario['nombre']); ?></h2>
+            <p style="color: var(--color-texto-suave); margin-bottom: 1rem;">Información detallada de tu cuenta y opciones de gestión personal.</p>
 
             <?php if ($mensajeExito !== ''): ?>
                 <div class="mensaje-exito" role="status" style="background-color: #dcfce7; color: #166534; padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid #86efac; margin-bottom: 1rem;">
@@ -60,9 +54,8 @@ require_once(__DIR__ . '/../php/inicio.php');
             </article>
 
             <!-- Formulario para modificar datos -->
-            <form method="post" action="menuUsuario.php?usuario=<?= urlencode($datosUsuario['usuario']); ?>" novalidate style="margin-top: 1.5rem;">
+            <form method="post" action="menuUsuario.php" novalidate style="margin-top: 1.5rem;">
                 <input type="hidden" name="accion" value="actualizar">
-                <input type="hidden" name="usuario" value="<?= e($datosUsuario['usuario']); ?>">
 
                 <fieldset>
                     <legend><i class="fa-solid fa-user-pen" role="img" aria-label="Editar"></i> Modificar datos del perfil</legend>
@@ -92,11 +85,11 @@ require_once(__DIR__ . '/../php/inicio.php');
         <section id="panelAcciones">
             <h2><i class="fa-solid fa-compass" role="img" aria-label="Opciones"></i> Panel de Gestión</h2>
             <p>
-                <a href="crearAnuncio.php?usuario=<?= urlencode($datosUsuario['usuario']); ?>" class="conBorde"><i class="fa-solid fa-circle-plus" role="img" aria-label="Crear"></i> Publicar nuevo anuncio</a>
-                <a href="misAnuncios.php?usuario=<?= urlencode($datosUsuario['usuario']); ?>" class="conBorde"><i class="fa-solid fa-list-check" role="img" aria-label="Mis Anuncios"></i> Mis anuncios</a>
-                <a href="anadirFoto.php?usuario=<?= urlencode($datosUsuario['usuario']); ?>" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Fotos"></i> Añadir foto a anuncio</a>
-                <a href="misMensajes.php?usuario=<?= urlencode($datosUsuario['usuario']); ?>" class="conBorde"><i class="fa-solid fa-envelope" role="img" aria-label="Mensajes"></i> Centro de mensajes</a>
-                <a href="solicitarFolleto.php?usuario=<?= urlencode($datosUsuario['usuario']); ?>" class="conBorde"><i class="fa-solid fa-book-open" role="img" aria-label="Folleto"></i> Solicitar folleto impreso</a>
+                <a href="crearAnuncio.php" class="conBorde"><i class="fa-solid fa-circle-plus" role="img" aria-label="Crear"></i> Publicar nuevo anuncio</a>
+                <a href="misAnuncios.php" class="conBorde"><i class="fa-solid fa-list-check" role="img" aria-label="Mis Anuncios"></i> Mis anuncios</a>
+                <a href="anadirFoto.php" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Fotos"></i> Añadir foto a anuncio</a>
+                <a href="misMensajes.php" class="conBorde"><i class="fa-solid fa-envelope" role="img" aria-label="Mensajes"></i> Centro de mensajes</a>
+                <a href="solicitarFolleto.php" class="conBorde"><i class="fa-solid fa-book-open" role="img" aria-label="Folleto"></i> Solicitar folleto impreso</a>
             </p>
         </section>
     </main>

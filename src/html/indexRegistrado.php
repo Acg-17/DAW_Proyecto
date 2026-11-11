@@ -23,7 +23,7 @@ require_once(__DIR__ . '/../php/inicio.php');
 
     <main id="contenido-principal">
         <header>
-            <p>Bienvenido/a, <strong><?= e($nombreMostrar); ?></strong> (<a href="index.php">Salir</a>)</p>
+            <p>Bienvenido/a, <strong><?= e($nombreMostrar); ?></strong> (<a href="logout.php">Salir</a>)</p>
             <form method="get" action="resultadoBusqueda.php">
                 <input type="hidden" name="usuario" value="<?= e($usuarioActual); ?>">
                 <input type="search" name="search" id="search" placeholder="Buscar por ciudad, zona..." aria-label="Buscar viviendas">
