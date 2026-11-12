@@ -12,24 +12,14 @@ $esRegistrado = false;
 $mensajeError = consumirFlashdata('error_acceso', '');
 $usuarioPrevio = consumirFlashdata('usuario_acceso', '');
 
-// Comprobar si el usuario está siendo recordado mediante cookie de 90 días o ya tiene sesión
-$usuarioRecordado = null;
-$nombreMostrar = '';
-$ultimaVisita = '';
-
-if (isset($_SESSION['usuario'])) {
-    $usuarioRecordado = $_SESSION['usuario'];
-    $nombreMostrar = $_SESSION['nombre'] ?? $usuarioRecordado;
-    $ultimaVisita = $_COOKIE['habitaq_ultima_visita'] ?? date('d/m/Y \a \l\a\s H:i');
-} elseif (isset($_COOKIE['habitaq_recordar'])) {
-    $loginCookie = trim($_COOKIE['habitaq_recordar']);
-    $userDatos = buscarUsuarioPorLogin($loginCookie);
-    if ($userDatos !== null) {
-        $usuarioRecordado = $userDatos['usuario'];
-        $nombreMostrar = $userDatos['nombre'];
-        $ultimaVisita = $_COOKIE['habitaq_ultima_visita'] ?? date('d/m/Y \a \l\a\s H:i');
-    }
+// Recuperar la autenticación persistente antes de generar la cabecera y seleccionar el tema
+if (!isset($_SESSION['usuario'])) {
+    restaurarUsuarioRecordado();
 }
+
+$usuarioRecordado = $_SESSION['usuario'] ?? null;
+$nombreMostrar = $_SESSION['nombre'] ?? '';
+$ultimaVisita = $_SESSION['ultima_visita_recordada'] ?? '';
 
 require_once(__DIR__ . '/../php/cabecera.php');
 require_once(__DIR__ . '/../php/inicio.php');

@@ -7,6 +7,11 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (!empty($_COOKIE['habitaq_recordar'])) {
+    require_once(__DIR__ . '/../php/funciones.php');
+    revocarTokenRecordar($_COOKIE['habitaq_recordar']);
+}
+
 // 1. Limpiar todas las variables de la sesión
 $_SESSION = [];
 
@@ -18,9 +23,13 @@ if (isset($_COOKIE[session_name()])) {
 // 3. Destruir la sesión en el servidor
 session_destroy();
 
-setcookie('habitaq_recordar', '', time() - 42000, '/');
-setcookie('habitaq_expira', '', time() - 42000, '/');
-setcookie('habitaq_ultima_visita', '', time() - 42000, '/');
+setcookie('habitaq_recordar', '', [
+    'expires' => time() - 3600,
+    'path' => '/',
+    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'httponly' => true,
+    'samesite' => 'Lax'
+]);
 
 setcookie('habitaq_ultimos_anuncios', '', time() - 42000, '/');
 

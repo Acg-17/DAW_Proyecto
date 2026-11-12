@@ -6,14 +6,8 @@
 require_once(__DIR__ . '/funciones.php');
 iniciarSesionSegura();
 
-// Autenticación transparente mediante cookie de 90 días si la sesión aún no está cargada
-if (!isset($_SESSION['usuario']) && isset($_COOKIE['habitaq_recordar'])) {
-    $usuarioRecordado = buscarUsuarioPorLogin(trim($_COOKIE['habitaq_recordar']));
-    if ($usuarioRecordado !== null) {
-        $_SESSION['usuario'] = $usuarioRecordado['usuario'];
-        $_SESSION['nombre']  = $usuarioRecordado['nombre'];
-        $_SESSION['estilo']  = $usuarioRecordado['estilo'] ?? 'variables.css';
-    }
+if (!isset($_SESSION['usuario'])) {
+    restaurarUsuarioRecordado();
 }
 
 $estaAutenticado = isset($_SESSION['usuario']) && !empty($_SESSION['usuario']);

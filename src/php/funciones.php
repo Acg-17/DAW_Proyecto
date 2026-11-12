@@ -162,6 +162,135 @@ function consumirFlashdata($clave, $predeterminado = null)
     return $valor;
 }
 
+
+function rutaAlmacenTokensRecordar()
+{
+    return rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR .
+        'habitaq_recordar_' . hash('sha256', __DIR__) . '.json';
+}
+
+function modificarAlmacenTokensRecordar($callback)
+{
+    $ruta = rutaAlmacenTokensRecordar();
+    $archivo = fopen($ruta, 'c+');
+    if ($archivo === false) {
+        return null;
+    }
+    chmod($ruta, 0600);
+
+    flock($archivo, LOCK_EX);
+    rewind($archivo);
+    $contenido = stream_get_contents($archivo);
+    $tokens = json_decode($contenido ?: '{}', true);
+    if (!is_array($tokens)) {
+        $tokens = [];
+    }
+
+    $resultado = $callback($tokens);
+
+    rewind($archivo);
+    ftruncate($archivo, 0);
+    fwrite($archivo, json_encode($tokens, JSON_UNESCAPED_UNICODE));
+    fflush($archivo);
+    flock($archivo, LOCK_UN);
+    fclose($archivo);
+
+    return $resultado;
+}
+
+function crearTokenRecordar($usuario)
+{
+    $token = bin2hex(random_bytes(32));
+    $expira = time() + 90 * 24 * 60 * 60;
+
+    modificarAlmacenTokensRecordar(function (&$tokens) use ($token, $usuario, $expira) {
+        foreach ($tokens as $hash => $datos) {
+            if (!is_array($datos) || ($datos['expira'] ?? 0) <= time()) {
+                unset($tokens[$hash]);
+            }
+        }
+        $tokens[hash('sha256', $token)] = [
+            'usuario' => $usuario,
+            'expira' => $expira,
+            'ultima_visita' => date('d/m/Y \a \l\a\s H:i')
+        ];
+    });
+
+    return ['token' => $token, 'expira' => $expira];
+}
+
+function revocarTokenRecordar($token)
+{
+    if (!is_string($token) || $token === '') {
+        return;
+    }
+
+    modificarAlmacenTokensRecordar(function (&$tokens) use ($token) {
+        unset($tokens[hash('sha256', $token)]);
+    });
+}
+
+function restaurarUsuarioRecordado()
+{
+    iniciarSesionSegura();
+
+    if (!empty($_SESSION['usuario'])) {
+        return true;
+    }
+
+    $token = $_COOKIE['habitaq_recordar'] ?? '';
+    if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+        return false;
+    }
+
+    $datosToken = modificarAlmacenTokensRecordar(function (&$tokens) use ($token) {
+        $ahora = time();
+        foreach ($tokens as $hash => $datos) {
+            if (!is_array($datos) || ($datos['expira'] ?? 0) <= $ahora) {
+                unset($tokens[$hash]);
+            }
+        }
+
+        $hash = hash('sha256', $token);
+        if (!isset($tokens[$hash])) {
+            return null;
+        }
+
+        $datos = $tokens[$hash];
+        $tokens[$hash]['ultima_visita'] = date('d/m/Y \a \l\a\s H:i');
+        return $datos;
+    });
+
+    if (!is_array($datosToken)) {
+        return false;
+    }
+
+    $usuario = buscarUsuarioPorLogin($datosToken['usuario'] ?? '');
+    if ($usuario === null) {
+        revocarTokenRecordar($token);
+        return false;
+    }
+
+    session_regenerate_id(true);
+    $_SESSION['usuario'] = $usuario['usuario'];
+    $_SESSION['nombre'] = $usuario['nombre'];
+    $_SESSION['estilo'] = $usuario['estilo'] ?? 'variables.css';
+    $_SESSION['ultima_visita_recordada'] = $datosToken['ultima_visita'] ?? '';
+
+    return true;
+}
+
+function opcionesCookieRecordar($expira)
+{
+    return [
+        'expires' => $expira,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ];
+}
+
 function obtenerUltimosAnuncios()
 {
     if (empty($_COOKIE['habitaq_ultimos_anuncios'])) {

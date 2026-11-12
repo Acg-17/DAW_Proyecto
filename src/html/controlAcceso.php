@@ -37,18 +37,24 @@ if ($usuarioEncontrado !== null) {
     $_SESSION['usuario'] = $usuarioEncontrado['usuario'];
     $_SESSION['nombre']  = $usuarioEncontrado['nombre'];
     $_SESSION['estilo']  = $usuarioEncontrado['estilo'] ?? 'variables.css';
+    unset($_SESSION['ultima_visita_recordada']);
 
-    // 4. Gestión de la opción "Recordarme en este equipo" (Cookies estrictas de 90 días sin sliding expiration)
     if ($recordar) {
-        $duracionSegundos = 90 * 24 * 60 * 60; // 90 días exactos
-        $expira = time() + $duracionSegundos;
+        if (!empty($_COOKIE['habitaq_recordar'])) {
+            revocarTokenRecordar($_COOKIE['habitaq_recordar']);
+        }
 
-        // Guardar nombre de usuario y marca de expiración
-        setcookie('habitaq_recordar', $usuarioEncontrado['usuario'], $expira, '/', '', false, true);
-        setcookie('habitaq_expira', (string)$expira, $expira, '/', '', false, true);
-
-        // Registrar la fecha y hora del acceso para la "última visita"
-        setcookie('habitaq_ultima_visita', date('d/m/Y \a \l\a\s H:i'), $expira, '/', '', false, true);
+        $recordatorio = crearTokenRecordar($usuarioEncontrado['usuario']);
+        setcookie(
+            'habitaq_recordar',
+            $recordatorio['token'],
+            opcionesCookieRecordar($recordatorio['expira'])
+        );
+    } else {
+        if (!empty($_COOKIE['habitaq_recordar'])) {
+            revocarTokenRecordar($_COOKIE['habitaq_recordar']);
+        }
+        setcookie('habitaq_recordar', '', opcionesCookieRecordar(time() - 3600));
     }
 
     // Redirección a la zona privada
