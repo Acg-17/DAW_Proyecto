@@ -224,3 +224,40 @@ img[alt*="perfil"] {
     border: 2px solid var(--color-borde);
     margin: var(--espacio-sm) 0;
 }
+
+.ultimos-anuncios {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+}
+
+.lista-ultimos-anuncios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+}
+
+.anuncio-visitado {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    color: var(--color-texto);
+    text-decoration: none;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde-sm);
+}
+
+.anuncio-visitado img {
+    width: 88px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: var(--radio-borde-sm);
+}
+
+.anuncio-visitado > span,
+.anuncio-visitado > span > span {
+    display: block;
+}

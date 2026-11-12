@@ -30,7 +30,6 @@ body {
     flex-direction: column;
 }
 
-/* Enlace accesible para saltar al contenido principal (Requisito Práctica 4) */
 .saltar-a {
     position: absolute;
     top: -9999px;

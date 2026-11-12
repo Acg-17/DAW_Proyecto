@@ -140,3 +140,71 @@ function obtenerSaludoHorario($nombre = 'Usuario')
     return 'Buenas noches, ' . e($nombre) . '.';
 }
 
+
+
+function guardarFlashdata($clave, $valor)
+{
+    iniciarSesionSegura();
+    $_SESSION['_flashdata'][$clave] = $valor;
+}
+
+function consumirFlashdata($clave, $predeterminado = null)
+{
+    iniciarSesionSegura();
+    if (!isset($_SESSION['_flashdata']) || !array_key_exists($clave, $_SESSION['_flashdata'])) {
+        return $predeterminado;
+    }
+    $valor = $_SESSION['_flashdata'][$clave];
+    unset($_SESSION['_flashdata'][$clave]);
+    if (empty($_SESSION['_flashdata'])) {
+        unset($_SESSION['_flashdata']);
+    }
+    return $valor;
+}
+
+function obtenerUltimosAnuncios()
+{
+    if (empty($_COOKIE['habitaq_ultimos_anuncios'])) {
+        return [];
+    }
+
+    $ids = json_decode($_COOKIE['habitaq_ultimos_anuncios'], true);
+    if (!is_array($ids)) {
+        return [];
+    }
+
+    $ids = array_values(array_unique(array_filter($ids, function ($id) {
+        return filter_var($id, FILTER_VALIDATE_INT) !== false && (int)$id > 0;
+    })));
+
+    return array_slice(array_map('intval', $ids), 0, 4);
+}
+
+function registrarAnuncioVisitado($id)
+{
+    $id = (int)$id;
+    if ($id < 1) {
+        return;
+    }
+
+    $ids = obtenerUltimosAnuncios();
+    $ids = array_values(array_diff($ids, [$id]));
+    array_unshift($ids, $id);
+    $ids = array_slice($ids, 0, 4);
+
+    $opciones = [
+        'expires' => time() + 7 * 24 * 60 * 60,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ];
+    setcookie('habitaq_ultimos_anuncios', json_encode($ids), $opciones);
+    $_COOKIE['habitaq_ultimos_anuncios'] = json_encode($ids);
+}
+
+function obtenerDatosAnuncio($id)
+{
+    $anuncios = require(__DIR__ . '/datos_anuncios.php');
+    return ((int)$id % 2 === 0) ? $anuncios['par'] : $anuncios['impar'];
+}

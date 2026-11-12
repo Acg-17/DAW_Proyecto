@@ -1,7 +1,6 @@
 <?php
 /**
  * Cabecera HTML y metadatos comunes - HabitaQ
- * Aplica el estilo preferido del usuario mediante persistencia en sesión PHP (Práctica 8).
  */
 require_once(__DIR__ . '/funciones.php');
 iniciarSesionSegura();

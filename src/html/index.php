@@ -1,7 +1,6 @@
 <?php
 /**
  * Página principal pública - HabitaQ
- * Incorpora autenticación persistente mediante cookies (90 días) y sesiones PHP (Práctica 8).
  */
 require_once(__DIR__ . '/../php/funciones.php');
 iniciarSesionSegura();
@@ -10,8 +9,8 @@ $title = 'Inicio';
 $esRegistrado = false;
 
 // Manejo de posibles mensajes de error devueltos por el control de acceso
-$mensajeError = isset($_GET['error']) ? trim($_GET['error']) : '';
-$usuarioPrevio = isset($_GET['user']) ? trim($_GET['user']) : '';
+$mensajeError = consumirFlashdata('error_acceso', '');
+$usuarioPrevio = consumirFlashdata('usuario_acceso', '');
 
 // Comprobar si el usuario está siendo recordado mediante cookie de 90 días o ya tiene sesión
 $usuarioRecordado = null;
@@ -47,7 +46,6 @@ require_once(__DIR__ . '/../php/inicio.php');
 
         <aside>
             <?php if ($usuarioRecordado !== null): ?>
-                <!-- Estado recordado: Cumple con la Figura 2 del PDF de la Práctica 8 -->
                 <h3><i class="fa-solid fa-user-check" role="img" aria-label="Usuario"></i> Sesión Recordada</h3>
                 <div style="background-color: var(--color-superficie); padding: 1.25rem; border-radius: var(--radio-borde-sm); border: 1px solid var(--color-borde);">
                     <p style="font-size: 1.05rem; margin-bottom: 0.4rem;">Hola <strong><?= e($nombreMostrar); ?></strong>,</p>

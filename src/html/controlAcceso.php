@@ -15,8 +15,9 @@ $recordar = isset($_POST['recordar']);
 
 // 1. Validación de campos obligatorios
 if ($username === '' || $password === '') {
-    $mensajeError = urlencode('Debes introducir el nombre de usuario y la contraseña.');
-    header('Location: index.php?error=' . $mensajeError . '&user=' . urlencode($username));
+    guardarFlashdata('error_acceso', 'Debes introducir el nombre de usuario y la contraseña.');
+    guardarFlashdata('usuario_acceso', $username);
+    header('Location: index.php');
     exit;
 }
 
@@ -54,7 +55,8 @@ if ($usuarioEncontrado !== null) {
     header('Location: menuUsuario.php');
     exit;
 } else {
-    $mensajeError = urlencode('Nombre de usuario o contraseña incorrectos.');
-    header('Location: index.php?error=' . $mensajeError . '&user=' . urlencode($username));
+    guardarFlashdata('error_acceso', 'Nombre de usuario o contraseña incorrectos.');
+    guardarFlashdata('usuario_acceso', $username);
+    header('Location: index.php');
     exit;
 }

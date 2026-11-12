@@ -1,7 +1,6 @@
 <?php
 /**
  * Página de Menú de Usuario Registrado - HabitaQ
- * Incorpora saludo dinámico según franja horaria (Práctica 8).
  */
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
@@ -33,7 +32,6 @@ require_once(__DIR__ . '/../php/inicio.php');
 
     <main id="contenido-principal">
         <section id="userSection">
-            <!-- Saludo dinámico según franja horaria del servidor (Requisito Práctica 8) -->
             <h2><i class="fa-solid fa-id-card" role="img" aria-label="Perfil"></i> <?= obtenerSaludoHorario($datosUsuario['nombre']); ?></h2>
             <p style="color: var(--color-texto-suave); margin-bottom: 1rem;">Información detallada de tu cuenta y opciones de gestión personal.</p>
 

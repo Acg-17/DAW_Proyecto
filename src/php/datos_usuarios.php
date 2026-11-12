@@ -1,7 +1,6 @@
 <?php
 /**
  * Almacén de usuarios registrados - HabitaQ
- * Cada usuario tiene asignado su estilo CSS preferido para la persistencia en sesión (Práctica 8)
  */
 
 return [

@@ -3,7 +3,7 @@
  * Respuesta a "Registro de Nuevo Usuario" - HabitaQ
  */
 require_once(__DIR__ . '/../php/funciones.php');
-$usuariosExistentes = require(__DIR__ . '/../php/datos_usuarios.php');
+iniciarSesionSegura();
 
 // Recoger datos del formulario de registro por POST
 $usuario     = isset($_POST['usuario']) ? trim($_POST['usuario']) : '';
@@ -38,7 +38,21 @@ if ($sexo === '') {
     $errores[] = 'Debes seleccionar una opción de sexo.';
 }
 
-$title = empty($errores) ? 'Registro Completado' : 'Error en el Registro';
+if (!empty($errores)) {
+    guardarFlashdata('error_registro', $errores);
+    guardarFlashdata('datos_registro', [
+        'usuario' => $usuario,
+        'email' => $email,
+        'sexo' => $sexo,
+        'nacimiento' => $fechaNac,
+        'ciudad' => $ciudad,
+        'pais' => $pais
+    ]);
+    header('Location: registro.php');
+    exit;
+}
+
+$title = 'Registro Completado';
 $esRegistrado = false;
 
 require_once(__DIR__ . '/../php/cabecera.php');
@@ -46,34 +60,7 @@ require_once(__DIR__ . '/../php/inicio.php');
 ?>
 
     <main id="contenido-principal">
-        <?php if (!empty($errores)): ?>
-            <section>
-                <h2><i class="fa-solid fa-triangle-exclamation" role="img" aria-label="Error"></i> Errores en la solicitud de registro</h2>
-                <div style="background-color: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 6px; border: 1px solid #f87171; margin-bottom: 1.5rem;">
-                    <p><strong>Por favor, corrige los siguientes problemas antes de continuar:</strong></p>
-                    <ul>
-                        <?php foreach ($errores as $err): ?>
-                            <li><?= e($err); ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
 
-                <?php
-                $paramsVolver = http_build_query([
-                    'error'      => implode(' ', $errores),
-                    'usuario'    => $usuario,
-                    'email'      => $email,
-                    'sexo'       => $sexo,
-                    'nacimiento' => $fechaNac,
-                    'ciudad'     => $ciudad,
-                    'pais'       => $pais
-                ]);
-                ?>
-                <p>
-                    <a href="registro.php?<?= $paramsVolver; ?>" class="conBorde"><i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a corregir los datos en el formulario</a>
-                </p>
-            </section>
-        <?php else: ?>
             <section>
                 <h2><i class="fa-solid fa-circle-check" role="img" aria-label="Éxito"></i> Registro realizado, tus datos son:</h2>
                 <p>Tu cuenta ha sido creada y procesada con éxito.</p>
@@ -93,7 +80,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                     <a href="formBusqueda.php" class="conBorde"><i class="fa-solid fa-magnifying-glass" role="img" aria-label="Búsqueda"></i> Explorar inmuebles</a>
                 </div>
             </section>
-        <?php endif; ?>
+
     </main>
 
 <?php

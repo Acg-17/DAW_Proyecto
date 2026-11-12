@@ -1,7 +1,6 @@
 <?php
 /**
  * Página "Enviar Mensaje al Anunciante" - HabitaQ
- * Parte pública restringida (Práctica 8): Solo accesible para usuarios identificados.
  */
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');

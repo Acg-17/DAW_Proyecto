@@ -7,14 +7,16 @@ require_once(__DIR__ . '/../php/funciones.php');
 $title = 'Registro de Nuevo Usuario';
 $esRegistrado = false;
 
-// Recuperar posibles errores y valores previos pasados por URL
-$mensajeError = isset($_GET['error']) ? trim($_GET['error']) : '';
-$valUsuario = isset($_GET['usuario']) ? trim($_GET['usuario']) : '';
-$valEmail = isset($_GET['email']) ? trim($_GET['email']) : '';
-$valSexo = isset($_GET['sexo']) ? trim($_GET['sexo']) : '';
-$valNacimiento = isset($_GET['nacimiento']) ? trim($_GET['nacimiento']) : '';
-$valCiudad = isset($_GET['ciudad']) ? trim($_GET['ciudad']) : '';
-$valPais = isset($_GET['pais']) ? trim($_GET['pais']) : 'España';
+// Recuperar los datos temporales de un intento de registro anterior
+$erroresFlash = consumirFlashdata('error_registro', []);
+$mensajeError = is_array($erroresFlash) ? implode(' ', $erroresFlash) : '';
+$datosFlash = consumirFlashdata('datos_registro', []);
+$valUsuario = $datosFlash['usuario'] ?? '';
+$valEmail = $datosFlash['email'] ?? '';
+$valSexo = $datosFlash['sexo'] ?? '';
+$valNacimiento = $datosFlash['nacimiento'] ?? '';
+$valCiudad = $datosFlash['ciudad'] ?? '';
+$valPais = $datosFlash['pais'] ?? 'España';
 
 require_once(__DIR__ . '/../php/cabecera.php');
 require_once(__DIR__ . '/../php/inicio.php');

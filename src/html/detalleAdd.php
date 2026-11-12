@@ -1,7 +1,6 @@
 <?php
 /**
  * Página Detalle de Anuncio - HabitaQ
- * Parte pública restringida (Práctica 8): Solo accesible para usuarios identificados.
  */
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
@@ -10,6 +9,7 @@ $anuncios = require(__DIR__ . '/../php/datos_anuncios.php');
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 1;
 $clave = ($id % 2 === 0) ? 'par' : 'impar';
 $anuncio = $anuncios[$clave];
+registrarAnuncioVisitado($id);
 
 $title = 'Detalle: ' . $anuncio['titulo'];
 $esRegistrado = true;
