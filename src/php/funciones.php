@@ -334,6 +334,9 @@ function registrarAnuncioVisitado($id)
 
 function obtenerDatosAnuncio($id)
 {
-    $anuncios = require(__DIR__ . '/datos_anuncios.php');
+    static $anuncios = null;
+    if ($anuncios === null) {
+        $anuncios = require(__DIR__ . '/datos_anuncios.php');
+    }
     return ((int)$id % 2 === 0) ? $anuncios['par'] : $anuncios['impar'];
 }

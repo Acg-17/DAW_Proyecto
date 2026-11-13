@@ -226,11 +226,14 @@ img[alt*="perfil"] {
 }
 
 .ultimos-anuncios {
-    margin: 1.5rem 0;
-    padding: 1rem;
+    width: 100%;
+    max-width: var(--ancho-maximo);
+    margin: 1.5rem auto;
+    padding: 1.25rem;
     background: var(--color-superficie);
     border: 1px solid var(--color-borde);
     border-radius: var(--radio-borde);
+    box-sizing: border-box;
 }
 
 .lista-ultimos-anuncios {
