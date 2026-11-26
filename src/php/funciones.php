@@ -163,8 +163,25 @@ function consumirFlashdata($clave, $predeterminado = null)
 }
 
 
+function obtenerConfigBD()
+{
+    $ruta = __DIR__ . '/config.ini';
+    if (!is_readable($ruta)) {
+        return null;
+    }
+    $config = parse_ini_file($ruta, true);
+    return (is_array($config) && isset($config['DB'])) ? $config['DB'] : null;
+}
+
 function rutaAlmacenTokensRecordar()
 {
+    $dirLocal = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'data';
+    if (!is_dir($dirLocal)) {
+        @mkdir($dirLocal, 0750, true);
+    }
+    if (is_dir($dirLocal) && is_writable($dirLocal)) {
+        return $dirLocal . DIRECTORY_SEPARATOR . 'habitaq_recordar.json';
+    }
     return rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR .
         'habitaq_recordar_' . hash('sha256', __DIR__) . '.json';
 }
@@ -176,7 +193,7 @@ function modificarAlmacenTokensRecordar($callback)
     if ($archivo === false) {
         return null;
     }
-    chmod($ruta, 0600);
+    @chmod($ruta, 0600);
 
     flock($archivo, LOCK_EX);
     rewind($archivo);
