@@ -18,7 +18,26 @@ $precioMax    = isset($_GET['maxPrice']) ? trim($_GET['maxPrice']) : '';
 $fechaDesde   = isset($_GET['fechaDesde']) ? trim($_GET['fechaDesde']) : '';
 $fechaHasta   = isset($_GET['fechaHasta']) ? trim($_GET['fechaHasta']) : '';
 
-$hayFiltros = ($searchRapida !== '' || $tipoAnuncio !== '' || $ciudad !== '' || $precioMax !== '');
+// Ejecución de la búsqueda correspondiente contra la Base de Datos
+if ($searchRapida !== '') {
+    $resultados = buscarAnunciosRapidaBD($searchRapida);
+} elseif ($tipoAnuncio !== '' || $tipoVivienda !== '' || $ciudad !== '' || $pais !== '' || $precioMin !== '' || $precioMax !== '' || $fechaDesde !== '' || $fechaHasta !== '') {
+    $filtros = [
+        'tipoAnuncio' => $tipoAnuncio,
+        'tipoVivienda' => $tipoVivienda,
+        'ciudad' => $ciudad,
+        'pais' => $pais,
+        'precioMin' => $precioMin,
+        'precioMax' => $precioMax,
+        'fechaDesde' => $fechaDesde,
+        'fechaHasta' => $fechaHasta
+    ];
+    $resultados = buscarAnunciosAvanzadaBD($filtros);
+} else {
+    $resultados = obtenerUltimosAnunciosBD(10);
+}
+
+$totalResultados = count($resultados);
 
 require_once(__DIR__ . '/../php/cabecera.php');
 require_once(__DIR__ . '/../php/inicio.php');
@@ -33,71 +52,70 @@ require_once(__DIR__ . '/../php/inicio.php');
                 <?php if ($searchRapida !== ''): ?>
                     <li>Término de búsqueda rápida: <strong><?= e($searchRapida); ?></strong></li>
                 <?php endif; ?>
-                <li>Tipo de anuncio: <strong><?= e($tipoAnuncio ?: 'Cualquiera / No especificado'); ?></strong></li>
-                <li>Tipo de vivienda: <strong><?= e($tipoVivienda ?: 'Cualquiera / No especificado'); ?></strong></li>
-                <li>Ciudad: <strong><?= e($ciudad ?: ($searchRapida ?: 'Todas las ciudades')); ?></strong></li>
-                <li>País: <strong><?= e($pais ?: 'España'); ?></strong></li>
-                <li>Rango de precio: <strong><?= e($precioMin ?: '0'); ?> €</strong> hasta <strong><?= e($precioMax ? $precioMax . ' €' : 'Sin límite'); ?></strong></li>
+                <?php if ($tipoAnuncio !== ''): ?>
+                    <li>Tipo de anuncio: <strong><?= e($tipoAnuncio); ?></strong></li>
+                <?php endif; ?>
+                <?php if ($tipoVivienda !== ''): ?>
+                    <li>Tipo de vivienda: <strong><?= e($tipoVivienda); ?></strong></li>
+                <?php endif; ?>
+                <?php if ($ciudad !== ''): ?>
+                    <li>Ciudad: <strong><?= e($ciudad); ?></strong></li>
+                <?php endif; ?>
+                <?php if ($pais !== ''): ?>
+                    <li>País: <strong><?= e($pais); ?></strong></li>
+                <?php endif; ?>
+                <?php if ($precioMin !== '' || $precioMax !== ''): ?>
+                    <li>Rango de precio: <strong><?= e($precioMin ?: '0'); ?> €</strong> hasta <strong><?= e($precioMax ? $precioMax . ' €' : 'Sin límite'); ?></strong></li>
+                <?php endif; ?>
                 <?php if ($fechaDesde !== '' || $fechaHasta !== ''): ?>
                     <li>Rango de fechas: <strong><?= e($fechaDesde ?: 'Inicio'); ?></strong> hasta <strong><?= e($fechaHasta ?: 'Hoy'); ?></strong></li>
+                <?php endif; ?>
+                <?php if ($searchRapida === '' && $tipoAnuncio === '' && $tipoVivienda === '' && $ciudad === '' && $pais === '' && $precioMin === '' && $precioMax === '' && $fechaDesde === '' && $fechaHasta === ''): ?>
+                    <li>Listado general de inmuebles disponibles ordenados por fecha reciente.</li>
                 <?php endif; ?>
             </ul>
         </section>
 
         <section>
             <h2>Inmuebles encontrados</h2>
-            <p>Se han encontrado <strong>5</strong> inmuebles disponibles según los criterios consultados:</p>
+            <p>Se han encontrado <strong><?= $totalResultados; ?></strong> inmueble(s) disponible(s) según los criterios consultados:</p>
 
-            <a href="detalleAdd.php?id=1">
-                <article class="anuncio">
-                    <img src="../img/casa1.png" alt="Casa moderna con jardín" width="200">
-                    <h3>Casa moderna con jardín</h3>
-                    <p>Valencia, España &bull; 15/09/2026</p>
-                    <p><strong>285.000 €</strong></p>
-                </article>
-            </a>
-
-            <a href="detalleAdd.php?id=2">
-                <article class="anuncio">
-                    <img src="../img/casa2.png" alt="Chalet junto al mar" width="200">
-                    <h3>Chalet junto al mar</h3>
-                    <p>Alicante, España &bull; 18/09/2026</p>
-                    <p><strong>420.000 €</strong></p>
-                </article>
-            </a>
-
-            <a href="detalleAdd.php?id=3">
-                <article class="anuncio">
-                    <img src="../img/casa3.png" alt="Casa rural de montaña" width="200">
-                    <h3>Casa rural de montaña</h3>
-                    <p>Granada, España &bull; 20/09/2026</p>
-                    <p><strong>195.000 €</strong></p>
-                </article>
-            </a>
-
-            <a href="detalleAdd.php?id=4">
-                <article class="anuncio">
-                    <img src="../img/casa4.png" alt="Ático céntrico con terraza" width="200">
-                    <h3>Ático céntrico con terraza</h3>
-                    <p>Madrid, España &bull; 22/09/2026</p>
-                    <p><strong>310.000 €</strong></p>
-                </article>
-            </a>
-
-            <a href="detalleAdd.php?id=5">
-                <article class="anuncio">
-                    <img src="../img/casa5.png" alt="Dúplex de diseño" width="200">
-                    <h3>Dúplex de diseño</h3>
-                    <p>Barcelona, España &bull; 25/09/2026</p>
-                    <p><strong>380.000 €</strong></p>
-                </article>
-            </a>
+            <?php if (!empty($resultados)): ?>
+                <?php foreach ($resultados as $anuncio):
+                    $idAd = (int)$anuncio['IdAnuncio'];
+                    $tituloAd = htmlspecialchars($anuncio['Titulo'] ?? 'Anuncio');
+                    $fotoAd = htmlspecialchars($anuncio['FPrincipal'] ?? '../img/casa1.png');
+                    $altAd = htmlspecialchars($anuncio['Alternativo'] ?? $tituloAd);
+                    $ciudadAd = htmlspecialchars($anuncio['Ciudad'] ?? '');
+                    $paisAd = htmlspecialchars($anuncio['NomPais'] ?? 'España');
+                    $precioNum = (float)($anuncio['Precio'] ?? 0);
+                    $precioTexto = number_format($precioNum, 2, ',', '.') . ' €';
+                    $fechaAd = !empty($anuncio['FRegistro']) ? date('d/m/Y', strtotime($anuncio['FRegistro'])) : '';
+                ?>
+                <a href="detalleAdd.php?id=<?= $idAd; ?>">
+                    <article class="anuncio">
+                        <img src="<?= $fotoAd; ?>" alt="<?= $altAd; ?>" width="200">
+                        <h3><?= $tituloAd; ?></h3>
+                        <p><?= $ciudadAd; ?>, <?= $paisAd; ?><?= $fechaAd !== '' ? ' &bull; ' . $fechaAd : ''; ?></p>
+                        <p><strong><?= $precioTexto; ?></strong></p>
+                    </article>
+                </a>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p style="padding: 1.5rem; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-borde);">
+                    No se han encontrado inmuebles que coincidan con los criterios especificados.
+                </p>
+            <?php endif; ?>
 
             <div style="margin-top: 1.5rem;">
                 <p>
                     <a href="formBusqueda.php" class="conBorde">
                         <i class="fa-solid fa-sliders" role="img" aria-label="Modificar"></i> Modificar criterios de búsqueda
                     </a>
+                </p>
+            </div>
+        </section>
+    </main>
                 </p>
             </div>
         </section>

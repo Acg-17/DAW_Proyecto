@@ -7,6 +7,10 @@ iniciarSesionSegura();
 
 $title = 'Búsqueda Avanzada';
 
+$paisesBD = obtenerPaisesBD();
+$tiposAnunciosBD = obtenerTiposAnunciosBD();
+$tiposViviendasBD = obtenerTiposViviendasBD();
+
 require_once(__DIR__ . '/../php/cabecera.php');
 require_once(__DIR__ . '/../php/inicio.php');
 ?>
@@ -20,19 +24,18 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                 <label for="tipoAnuncio">Tipo de anuncio</label>
                 <select name="tipoAnuncio" id="tipoAnuncio">
-                    <option value="todos">Todos los anuncios</option>
-                    <option value="venta">Venta</option>
-                    <option value="alquiler">Alquiler</option>
+                    <option value="">Todos los anuncios</option>
+                    <?php foreach ($tiposAnunciosBD as $ta): ?>
+                        <option value="<?= (int)$ta['IdTAnuncio']; ?>"><?= htmlspecialchars($ta['NomTAnuncio']); ?></option>
+                    <?php endforeach; ?>
                 </select>
 
                 <label for="tipoVivienda">Tipo de vivienda</label>
                 <select name="tipoVivienda" id="tipoVivienda">
-                    <option value="todas">Cualquier tipo</option>
-                    <option value="obraNueva">Obra nueva</option>
-                    <option value="vivienda">Vivienda</option>
-                    <option value="oficina">Oficina</option>
-                    <option value="local">Local</option>
-                    <option value="garaje">Garaje</option>
+                    <option value="">Cualquier tipo</option>
+                    <?php foreach ($tiposViviendasBD as $tv): ?>
+                        <option value="<?= (int)$tv['IdTVivienda']; ?>"><?= htmlspecialchars($tv['NomTVivienda']); ?></option>
+                    <?php endforeach; ?>
                 </select>
 
                 <label for="ciudad">Ciudad</label>
@@ -40,11 +43,10 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                 <label for="pais">País</label>
                 <select name="pais" id="pais">
-                    <option value="Espana">España</option>
-                    <option value="Francia">Francia</option>
-                    <option value="Portugal">Portugal</option>
-                    <option value="Andorra">Andorra</option>
-                    <option value="Italia">Italia</option>
+                    <option value="">Cualquier país</option>
+                    <?php foreach ($paisesBD as $p): ?>
+                        <option value="<?= (int)$p['IdPais']; ?>"><?= htmlspecialchars($p['NomPais']); ?></option>
+                    <?php endforeach; ?>
                 </select>
 
                 <label for="minPrice">Precio mínimo (€)</label>
