@@ -37,7 +37,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </div>
             <?php endif; ?>
 
-            <form method="post" action="anadirFoto.php<?= $idFijo ? '?id=' . $idFijo . '&usuario=' . urlencode($usuarioActual) : '?usuario=' . urlencode($usuarioActual); ?>" novalidate>
+            <form method="post" action="anadirFoto.php<?= $idFijo ? '?id=' . $idFijo : ''; ?>" novalidate>
                 <fieldset>
                     <legend>Detalles de la fotografía</legend>
 
@@ -73,14 +73,14 @@ require_once(__DIR__ . '/../php/inicio.php');
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
                 <?php if ($idFijo !== null): ?>
-                    <a href="verAnuncio.php?id=<?= $idFijo; ?>&usuario=<?= urlencode($usuarioActual); ?>" class="conBorde">
+                    <a href="verAnuncio.php?id=<?= $idFijo; ?>" class="conBorde">
                         <i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a la ficha del anuncio
                     </a>
                 <?php endif; ?>
-                <a href="misAnuncios.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde">
+                <a href="misAnuncios.php" class="conBorde">
                     <i class="fa-solid fa-list-check" role="img" aria-label="Mis Anuncios"></i> Ir a mis anuncios
                 </a>
-                <a href="menuUsuario.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde">
+                <a href="menuUsuario.php" class="conBorde">
                     <i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Panel de usuario
                 </a>
             </div>

@@ -26,9 +26,6 @@ require_once(__DIR__ . '/../php/inicio.php');
                 <input type="hidden" name="anuncioId" value="<?= $id; ?>">
                 <input type="hidden" name="anuncioTitulo" value="<?= e($anuncio['titulo']); ?>">
                 <input type="hidden" name="destinatario" value="<?= e($anuncio['usuario']); ?>">
-                <?php if ($esRegistrado): ?>
-                    <input type="hidden" name="usuario" value="<?= e($usuarioActual); ?>">
-                <?php endif; ?>
 
                 <fieldset>
                     <legend>Detalles del mensaje</legend>
@@ -54,7 +51,7 @@ require_once(__DIR__ . '/../php/inicio.php');
             </form>
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-                <a href="detalleAdd.php?id=<?= $id; ?><?= $esRegistrado ? '&usuario=' . urlencode($usuarioActual) : ''; ?>" class="conBorde">
+                <a href="detalleAdd.php?id=<?= $id; ?>" class="conBorde">
                     <i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a la ficha del inmueble
                 </a>
             </div>

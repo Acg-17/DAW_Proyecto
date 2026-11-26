@@ -24,7 +24,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 <p>Identificador de anuncio: <strong>#<?= $id; ?></strong></p>
             </div>
             <div>
-                <a href="anadirFoto.php?id=<?= $id; ?>&usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Añadir foto"></i> Añadir foto a este anuncio</a>
+                <a href="anadirFoto.php?id=<?= $id; ?>" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Añadir foto"></i> Añadir foto a este anuncio</a>
             </div>
         </header>
 
@@ -61,9 +61,9 @@ require_once(__DIR__ . '/../php/inicio.php');
             </p>
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-                <a href="anadirFoto.php?id=<?= $id; ?>&usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Añadir foto"></i> Añadir foto a este anuncio</a>
-                <a href="misAnuncios.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-list-check" role="img" aria-label="Mis Anuncios"></i> Volver a mis anuncios</a>
-                <a href="menuUsuario.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Panel de usuario</a>
+                <a href="anadirFoto.php?id=<?= $id; ?>" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Añadir foto"></i> Añadir foto a este anuncio</a>
+                <a href="misAnuncios.php" class="conBorde"><i class="fa-solid fa-list-check" role="img" aria-label="Mis Anuncios"></i> Volver a mis anuncios</a>
+                <a href="menuUsuario.php" class="conBorde"><i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Panel de usuario</a>
             </div>
         </article>
     </main>

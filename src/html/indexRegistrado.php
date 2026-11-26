@@ -25,7 +25,6 @@ require_once(__DIR__ . '/../php/inicio.php');
         <header>
             <p>Bienvenido/a, <strong><?= e($nombreMostrar); ?></strong> (<a href="logout.php">Salir</a>)</p>
             <form method="get" action="resultadoBusqueda.php">
-                <input type="hidden" name="usuario" value="<?= e($usuarioActual); ?>">
                 <input type="search" name="search" id="search" placeholder="Buscar por ciudad, zona..." aria-label="Buscar viviendas">
                 <input type="submit" value="Buscar &rarr;" id="searchSubmit">
             </form>
@@ -35,7 +34,7 @@ require_once(__DIR__ . '/../php/inicio.php');
             <h2>Últimos anuncios publicados</h2>
             <p>Listado actualizado de inmuebles disponibles en HabitaQ.</p>
 
-            <a href="detalleAdd.php?id=1&usuario=<?= urlencode($usuarioActual); ?>">
+            <a href="detalleAdd.php?id=1">
                 <article class="anuncio">
                     <img src="../img/casa1.png" alt="Casa moderna con jardín" width="200">
                     <h3>Casa moderna con jardín</h3>
@@ -44,7 +43,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </article>
             </a>
 
-            <a href="detalleAdd.php?id=2&usuario=<?= urlencode($usuarioActual); ?>">
+            <a href="detalleAdd.php?id=2">
                 <article class="anuncio">
                     <img src="../img/casa2.png" alt="Chalet junto al mar" width="200">
                     <h3>Chalet junto al mar</h3>
@@ -53,7 +52,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </article>
             </a>
 
-            <a href="detalleAdd.php?id=3&usuario=<?= urlencode($usuarioActual); ?>">
+            <a href="detalleAdd.php?id=3">
                 <article class="anuncio">
                     <img src="../img/casa3.png" alt="Casa rural de montaña" width="200">
                     <h3>Casa rural de montaña</h3>
@@ -62,7 +61,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </article>
             </a>
 
-            <a href="detalleAdd.php?id=4&usuario=<?= urlencode($usuarioActual); ?>">
+            <a href="detalleAdd.php?id=4">
                 <article class="anuncio">
                     <img src="../img/casa4.png" alt="Ático céntrico con terraza" width="200">
                     <h3>Ático céntrico con terraza</h3>
@@ -71,7 +70,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </article>
             </a>
 
-            <a href="detalleAdd.php?id=5&usuario=<?= urlencode($usuarioActual); ?>">
+            <a href="detalleAdd.php?id=5">
                 <article class="anuncio">
                     <img src="../img/casa5.png" alt="Dúplex de diseño" width="200">
                     <h3>Dúplex de diseño</h3>

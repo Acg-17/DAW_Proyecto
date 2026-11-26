@@ -51,11 +51,11 @@ require_once(__DIR__ . '/../php/inicio.php');
                         <li>Superficie: <strong><?= e($datosRecibidos['superficie']); ?> m²</strong> &bull; Habitaciones: <strong><?= e($datosRecibidos['habitaciones']); ?></strong> &bull; Baños: <strong><?= e($datosRecibidos['banos']); ?></strong></li>
                         <li>Descripción: <em><?= e($datosRecibidos['descripcion']); ?></em></li>
                     </ul>
-                    <p style="margin-top: 1rem;"><a href="misAnuncios.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde">Ir a mis anuncios</a></p>
+                    <p style="margin-top: 1rem;"><a href="misAnuncios.php" class="conBorde">Ir a mis anuncios</a></p>
                 </div>
             <?php endif; ?>
 
-            <form method="post" action="crearAnuncio.php?usuario=<?= urlencode($usuarioActual); ?>" novalidate>
+            <form method="post" action="crearAnuncio.php" novalidate>
                 <fieldset>
                     <legend>Información general del anuncio</legend>
 
@@ -115,7 +115,7 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                 <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                     <input type="submit" value="Publicar Inmueble &rarr;">
-                    <a href="menuUsuario.php?usuario=<?= urlencode($usuarioActual); ?>" class="btn-secundario">Cancelar y volver al panel</a>
+                    <a href="menuUsuario.php" class="btn-secundario">Cancelar y volver al panel</a>
                 </div>
             </form>
         </section>

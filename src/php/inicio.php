@@ -13,6 +13,8 @@ if (!isset($_SESSION['usuario'])) {
 $estaAutenticado = isset($_SESSION['usuario']) && !empty($_SESSION['usuario']);
 $urlInicio = $estaAutenticado ? 'indexRegistrado.php' : 'index.php';
 $nombreSesion = $_SESSION['nombre'] ?? ($_SESSION['usuario'] ?? '');
+$ultimaVisitaRecordada = $_SESSION['ultima_visita_recordada'] ?? '';
+$paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
 ?>
 <body>
     <!-- Enlace accesible de salto al contenido principal -->
@@ -39,3 +41,10 @@ $nombreSesion = $_SESSION['nombre'] ?? ($_SESSION['usuario'] ?? '');
             </ul>
         </nav>
     </header>
+    <?php if ($estaAutenticado && $ultimaVisitaRecordada !== '' && $paginaActual !== 'index.php'): ?>
+        <!-- Aviso de última visita cuando la sesión se restauró mediante cookie persistente -->
+        <p class="aviso-ultima-visita" role="status" style="max-width: var(--ancho-maximo, 1200px); margin: 0.75rem auto 0; padding: 0.65rem 1rem; background-color: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-borde-sm, 6px); font-size: 0.9rem;">
+            <i class="fa-solid fa-clock-rotate-left" role="img" aria-label="Última visita"></i>
+            Hola <strong><?= e($nombreSesion); ?></strong>, tu última visita fue el <strong><?= e($ultimaVisitaRecordada); ?></strong>.
+        </p>
+    <?php endif; ?>

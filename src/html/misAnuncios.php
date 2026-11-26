@@ -19,7 +19,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 <h2><i class="fa-solid fa-list-check" role="img" aria-label="Anuncios"></i> Mis anuncios publicados</h2>
                 <p>Gestiona las propiedades que tienes activas en el portal.</p>
             </div>
-            <a href="crearAnuncio.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-plus" role="img" aria-label="Crear"></i> Publicar nuevo anuncio</a>
+            <a href="crearAnuncio.php" class="conBorde"><i class="fa-solid fa-plus" role="img" aria-label="Crear"></i> Publicar nuevo anuncio</a>
         </header>
 
         <section>
@@ -49,8 +49,8 @@ require_once(__DIR__ . '/../php/inicio.php');
                         <td><?= e($anuncios['impar']['ciudad']); ?>, <?= e($anuncios['impar']['pais']); ?></td>
                         <td><strong><?= e($anuncios['impar']['precio']); ?></strong></td>
                         <td>
-                            <a href="verAnuncio.php?id=1&usuario=<?= urlencode($usuarioActual); ?>" class="conBorde" style="display: inline-block; margin-bottom: 0.35rem;"><i class="fa-solid fa-eye" role="img" aria-label="Ver"></i> Ver detalle</a>
-                            <a href="anadirFoto.php?id=1&usuario=<?= urlencode($usuarioActual); ?>" class="conBorde" style="display: inline-block;"><i class="fa-solid fa-camera" role="img" aria-label="Foto"></i> Añadir foto</a>
+                            <a href="verAnuncio.php?id=1" class="conBorde" style="display: inline-block; margin-bottom: 0.35rem;"><i class="fa-solid fa-eye" role="img" aria-label="Ver"></i> Ver detalle</a>
+                            <a href="anadirFoto.php?id=1" class="conBorde" style="display: inline-block;"><i class="fa-solid fa-camera" role="img" aria-label="Foto"></i> Añadir foto</a>
                         </td>
                     </tr>
                     <tr>
@@ -64,16 +64,16 @@ require_once(__DIR__ . '/../php/inicio.php');
                         <td><?= e($anuncios['par']['ciudad']); ?>, <?= e($anuncios['par']['pais']); ?></td>
                         <td><strong><?= e($anuncios['par']['precio']); ?></strong></td>
                         <td>
-                            <a href="verAnuncio.php?id=2&usuario=<?= urlencode($usuarioActual); ?>" class="conBorde" style="display: inline-block; margin-bottom: 0.35rem;"><i class="fa-solid fa-eye" role="img" aria-label="Ver"></i> Ver detalle</a>
-                            <a href="anadirFoto.php?id=2&usuario=<?= urlencode($usuarioActual); ?>" class="conBorde" style="display: inline-block;"><i class="fa-solid fa-camera" role="img" aria-label="Foto"></i> Añadir foto</a>
+                            <a href="verAnuncio.php?id=2" class="conBorde" style="display: inline-block; margin-bottom: 0.35rem;"><i class="fa-solid fa-eye" role="img" aria-label="Ver"></i> Ver detalle</a>
+                            <a href="anadirFoto.php?id=2" class="conBorde" style="display: inline-block;"><i class="fa-solid fa-camera" role="img" aria-label="Foto"></i> Añadir foto</a>
                         </td>
                     </tr>
                 </tbody>
             </table>
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-                <a href="menuUsuario.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Panel de usuario</a>
-                <a href="crearAnuncio.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-plus" role="img" aria-label="Crear"></i> Publicar nuevo anuncio</a>
+                <a href="menuUsuario.php" class="conBorde"><i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Panel de usuario</a>
+                <a href="crearAnuncio.php" class="conBorde"><i class="fa-solid fa-plus" role="img" aria-label="Crear"></i> Publicar nuevo anuncio</a>
             </div>
         </section>
     </main>

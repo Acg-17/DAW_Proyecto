@@ -12,14 +12,13 @@ if (!isset($title)) {
 // Estilo asignado al usuario en sesión, o estilo principal por defecto
 $estiloActivo = $_SESSION['estilo'] ?? 'variables.css';
 
-// Lista de temas disponibles en HabitaQ
+// Lista de temas seleccionables en HabitaQ
 $estilosDisponibles = [
     'variables.css'                             => 'Estilo principal',
     'variables-oscuro.css'                      => 'Tema oscuro / Modo noche',
     'variables-letra-grande.css'                => 'Letras grandes',
     'variables-contraste.css'                   => 'Alto contraste',
-    'variables-accesibilidad-combinada.css'     => 'Alto contraste + Letras grandes',
-    'variables-impresion.css'                   => 'Modo de impresión'
+    'variables-accesibilidad-combinada.css'     => 'Alto contraste + Letras grandes'
 ];
 ?>
 <!DOCTYPE html>
@@ -32,6 +31,7 @@ $estilosDisponibles = [
     <link rel="icon" type="image/png" href="../img/favicon.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" type="text/css" href="../css/variables-impresion.css" media="print" />
 
     <!-- Estilos principal y alternativos (Persistencia de tema mediante sesión PHP) -->
     <?php foreach ($estilosDisponibles as $archivo => $tituloEstilo): ?>

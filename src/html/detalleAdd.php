@@ -54,10 +54,10 @@ require_once(__DIR__ . '/../php/inicio.php');
             <p>Propietario / Anunciante: <strong><?= e($anuncio['usuario']); ?></strong></p>
 
             <div class="acciones-detalle" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-                <a href="mensaje.php?id=<?= $id; ?><?= $esRegistrado ? '&usuario=' . urlencode($usuarioActual) : ''; ?>" class="conBorde">
+                <a href="mensaje.php?id=<?= $id; ?>" class="conBorde">
                     <i class="fa-solid fa-envelope" role="img" aria-label="Mensaje"></i> Contactar con el anunciante
                 </a>
-                <a href="resultadoBusqueda.php<?= $esRegistrado ? '?usuario=' . urlencode($usuarioActual) : ''; ?>" class="conBorde">
+                <a href="resultadoBusqueda.php" class="conBorde">
                     <i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a los resultados
                 </a>
             </div>

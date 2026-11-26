@@ -3,9 +3,8 @@
  * Formulario de Búsqueda Avanzada - HabitaQ
  */
 require_once(__DIR__ . '/../php/funciones.php');
+iniciarSesionSegura();
 
-$usuarioActual = isset($_GET['usuario']) ? trim($_GET['usuario']) : '';
-$esRegistrado = ($usuarioActual !== '');
 $title = 'Búsqueda Avanzada';
 
 require_once(__DIR__ . '/../php/cabecera.php');
@@ -18,9 +17,6 @@ require_once(__DIR__ . '/../php/inicio.php');
             <p>Filtra según tus preferencias para encontrar el inmueble que mejor se adapte a tus necesidades.</p>
 
             <form method="get" action="resultadoBusqueda.php" novalidate>
-                <?php if ($esRegistrado): ?>
-                    <input type="hidden" name="usuario" value="<?= e($usuarioActual); ?>">
-                <?php endif; ?>
 
                 <label for="tipoAnuncio">Tipo de anuncio</label>
                 <select name="tipoAnuncio" id="tipoAnuncio">

@@ -18,7 +18,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 <h2><i class="fa-solid fa-envelope" role="img" aria-label="Mensajes"></i> Centro de Mensajes de <?= e($usuarioActual); ?></h2>
                 <p>Historial de comunicaciones recibidas y enviadas a través del portal inmobiliario.</p>
             </div>
-            <a href="menuUsuario.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Mi perfil</a>
+            <a href="menuUsuario.php" class="conBorde"><i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Mi perfil</a>
         </header>
 
         <section>
@@ -78,8 +78,8 @@ require_once(__DIR__ . '/../php/inicio.php');
             </table>
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-                <a href="menuUsuario.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a mi perfil</a>
-                <a href="misAnuncios.php?usuario=<?= urlencode($usuarioActual); ?>" class="conBorde"><i class="fa-solid fa-list-check" role="img" aria-label="Anuncios"></i> Ver mis anuncios</a>
+                <a href="menuUsuario.php" class="conBorde"><i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a mi perfil</a>
+                <a href="misAnuncios.php" class="conBorde"><i class="fa-solid fa-list-check" role="img" aria-label="Anuncios"></i> Ver mis anuncios</a>
             </div>
         </section>
     </main>

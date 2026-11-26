@@ -67,7 +67,14 @@ require_once(__DIR__ . '/../php/inicio.php');
                     <input type="text" id="ciudad" name="ciudad" value="<?= e($valCiudad); ?>" placeholder="Ej: Alicante">
 
                     <label for="pais">País:</label>
-                    <input type="text" id="pais" name="pais" value="<?= e($valPais); ?>">
+                    <select id="pais" name="pais">
+                        <?php
+                            $paises = ['Alemania', 'Andorra', 'Argentina', 'Bélgica', 'España', 'Estados Unidos', 'Francia', 'Italia', 'Portugal', 'Reino Unido'];
+                            foreach ($paises as $p):
+                        ?>
+                            <option value="<?= e($p); ?>" <?= ($valPais === $p) ? 'selected' : ''; ?>><?= e($p); ?></option>
+                        <?php endforeach; ?>
+                    </select>
 
                     <label for="foto">Foto de perfil (opcional):</label>
                     <input type="file" id="foto" name="foto" accept="image/*">

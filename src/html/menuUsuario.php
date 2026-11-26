@@ -88,6 +88,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 <a href="anadirFoto.php" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Fotos"></i> Añadir foto a anuncio</a>
                 <a href="misMensajes.php" class="conBorde"><i class="fa-solid fa-envelope" role="img" aria-label="Mensajes"></i> Centro de mensajes</a>
                 <a href="solicitarFolleto.php" class="conBorde"><i class="fa-solid fa-book-open" role="img" aria-label="Folleto"></i> Solicitar folleto impreso</a>
+                <a href="error404.php" class="conBorde"><i class="fa-solid fa-user-xmark" role="img" aria-label="Baja"></i> Darse de baja</a>
             </p>
         </section>
     </main>

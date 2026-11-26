@@ -12,10 +12,10 @@ if (!isset($_SESSION['usuario'])) {
     restaurarUsuarioRecordado();
 }
 
-// 2. Control de acceso estricto: Si tras la comprobación no hay usuario autenticado, redirigir
+// Control de acceso estricto: si no hay usuario autenticado, guardar error en flashdata y redirigir
 if (!isset($_SESSION['usuario']) || empty($_SESSION['usuario'])) {
-    $mensajeError = urlencode('Acceso restringido. Debes identificarte para consultar esta página.');
-    header('Location: index.php?error=' . $mensajeError);
+    guardarFlashdata('error_acceso', 'Acceso restringido. Debes identificarte para consultar esta página.');
+    header('Location: index.php');
     exit;
 }
 

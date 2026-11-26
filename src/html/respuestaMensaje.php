@@ -19,7 +19,6 @@ $nombreRemitente = isset($_POST['nombreRemitente']) ? trim($_POST['nombreRemiten
 $emailRemitente  = isset($_POST['emailRemitente']) ? trim($_POST['emailRemitente']) : '';
 $messageType     = isset($_POST['messageType']) ? trim($_POST['messageType']) : '';
 $message         = isset($_POST['message']) ? trim($_POST['message']) : '';
-$usuarioActual   = isset($_POST['usuario']) ? trim($_POST['usuario']) : '';
 
 $errores = [];
 
@@ -32,7 +31,7 @@ if ($message === '') {
 }
 
 $title = empty($errores) ? 'Mensaje Enviado' : 'Error al Enviar Mensaje';
-$esRegistrado = ($usuarioActual !== '');
+$esRegistrado = true;
 
 require_once(__DIR__ . '/../php/cabecera.php');
 require_once(__DIR__ . '/../php/inicio.php');
@@ -51,7 +50,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                     </ul>
                 </div>
                 <p>
-                    <a href="javascript:history.back()" class="conBorde"><i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver al formulario de mensaje</a>
+                    <a href="mensaje.php?id=<?= $anuncioId; ?>" class="conBorde"><i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver al formulario de mensaje</a>
                 </p>
             </section>
         <?php else: ?>
@@ -75,10 +74,10 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </fieldset>
 
                 <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-                    <a href="detalleAdd.php?id=<?= $anuncioId; ?><?= $esRegistrado ? '&usuario=' . urlencode($usuarioActual) : ''; ?>" class="conBorde">
+                    <a href="detalleAdd.php?id=<?= $anuncioId; ?>" class="conBorde">
                         <i class="fa-solid fa-house" role="img" aria-label="Anuncio"></i> Volver a la ficha del inmueble
                     </a>
-                    <a href="index.php" class="conBorde">
+                    <a href="indexRegistrado.php" class="conBorde">
                         <i class="fa-solid fa-house-chimney" role="img" aria-label="Inicio"></i> Ir a la página principal
                     </a>
                 </div>

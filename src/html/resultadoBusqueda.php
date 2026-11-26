@@ -3,9 +3,8 @@
  * Página de Resultados de Búsqueda - HabitaQ
  */
 require_once(__DIR__ . '/../php/funciones.php');
+iniciarSesionSegura();
 
-$usuarioActual = isset($_GET['usuario']) ? trim($_GET['usuario']) : '';
-$esRegistrado = ($usuarioActual !== '');
 $title = 'Resultados de Búsqueda';
 
 // Recoger los filtros enviados por el formulario (GET)
@@ -49,7 +48,7 @@ require_once(__DIR__ . '/../php/inicio.php');
             <h2>Inmuebles encontrados</h2>
             <p>Se han encontrado <strong>5</strong> inmuebles disponibles según los criterios consultados:</p>
 
-            <a href="detalleAdd.php?id=1<?= $esRegistrado ? '&usuario=' . urlencode($usuarioActual) : ''; ?>">
+            <a href="detalleAdd.php?id=1">
                 <article class="anuncio">
                     <img src="../img/casa1.png" alt="Casa moderna con jardín" width="200">
                     <h3>Casa moderna con jardín</h3>
@@ -58,7 +57,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </article>
             </a>
 
-            <a href="detalleAdd.php?id=2<?= $esRegistrado ? '&usuario=' . urlencode($usuarioActual) : ''; ?>">
+            <a href="detalleAdd.php?id=2">
                 <article class="anuncio">
                     <img src="../img/casa2.png" alt="Chalet junto al mar" width="200">
                     <h3>Chalet junto al mar</h3>
@@ -67,7 +66,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </article>
             </a>
 
-            <a href="detalleAdd.php?id=3<?= $esRegistrado ? '&usuario=' . urlencode($usuarioActual) : ''; ?>">
+            <a href="detalleAdd.php?id=3">
                 <article class="anuncio">
                     <img src="../img/casa3.png" alt="Casa rural de montaña" width="200">
                     <h3>Casa rural de montaña</h3>
@@ -76,7 +75,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </article>
             </a>
 
-            <a href="detalleAdd.php?id=4<?= $esRegistrado ? '&usuario=' . urlencode($usuarioActual) : ''; ?>">
+            <a href="detalleAdd.php?id=4">
                 <article class="anuncio">
                     <img src="../img/casa4.png" alt="Ático céntrico con terraza" width="200">
                     <h3>Ático céntrico con terraza</h3>
@@ -85,7 +84,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </article>
             </a>
 
-            <a href="detalleAdd.php?id=5<?= $esRegistrado ? '&usuario=' . urlencode($usuarioActual) : ''; ?>">
+            <a href="detalleAdd.php?id=5">
                 <article class="anuncio">
                     <img src="../img/casa5.png" alt="Dúplex de diseño" width="200">
                     <h3>Dúplex de diseño</h3>
@@ -96,7 +95,7 @@ require_once(__DIR__ . '/../php/inicio.php');
 
             <div style="margin-top: 1.5rem;">
                 <p>
-                    <a href="formBusqueda.php<?= $esRegistrado ? '?usuario=' . urlencode($usuarioActual) : ''; ?>" class="conBorde">
+                    <a href="formBusqueda.php" class="conBorde">
                         <i class="fa-solid fa-sliders" role="img" aria-label="Modificar"></i> Modificar criterios de búsqueda
                     </a>
                 </p>

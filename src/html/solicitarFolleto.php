@@ -131,10 +131,6 @@ require_once(__DIR__ . '/../php/inicio.php');
             <p>Rellena el siguiente formulario aportando todos los detalles para confeccionar tu folleto publicitario. Los campos marcados con asterisco son obligatorios.</p>
 
             <form action="respuestaFolleto.php" method="post" novalidate>
-                <?php if ($esRegistrado): ?>
-                    <input type="hidden" name="usuario" value="<?= e($usuarioActual); ?>">
-                <?php endif; ?>
-
                 <fieldset>
                     <legend>Información personal</legend>
 
@@ -170,6 +166,20 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                         <label for="provincia">Provincia: *</label>
                         <input type="text" id="provincia" name="provincia">
+
+                        <label for="pais">País: *</label>
+                        <select id="pais" name="pais">
+                            <option value="Alemania">Alemania</option>
+                            <option value="Andorra">Andorra</option>
+                            <option value="Argentina">Argentina</option>
+                            <option value="Bélgica">Bélgica</option>
+                            <option value="España" selected>España</option>
+                            <option value="Estados Unidos">Estados Unidos</option>
+                            <option value="Francia">Francia</option>
+                            <option value="Italia">Italia</option>
+                            <option value="Portugal">Portugal</option>
+                            <option value="Reino Unido">Reino Unido</option>
+                        </select>
                     </fieldset>
 
                     <label for="tel">&#9742; Teléfono de contacto:</label>
@@ -179,8 +189,11 @@ require_once(__DIR__ . '/../php/inicio.php');
                 <fieldset>
                     <legend>Configuración del folleto</legend>
 
-                    <label for="col">Color de la portada:</label>
-                    <input type="color" id="col" name="col" value="#0f172a">
+                    <label for="textoAdicional">Texto adicional (opcional, máx. 4000 caracteres):</label>
+                    <textarea id="textoAdicional" name="textoAdicional" maxlength="4000" placeholder="Información adicional a la que ya incluye el anuncio..."></textarea>
+
+                    <label for="col">Color de la portada: *</label>
+                    <input type="color" id="col" name="col" value="#000000">
 
                     <label for="copias">Número de copias (1 - 99): *</label>
                     <input type="number" id="copias" name="copias" min="1" max="99" value="1">
@@ -212,6 +225,12 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                     <label for="fechaRecepcion">Fecha deseada de recepción:</label>
                     <input type="date" id="fechaRecepcion" name="fechaRecepcion">
+
+                    <label for="impresion_precio">¿Impresión del precio del anuncio?</label>
+                    <select name="impresion_precio" id="impresion_precio">
+                        <option value="si" selected>Sí, mostrar el precio en el folleto</option>
+                        <option value="no">No, omitir el precio</option>
+                    </select>
 
                     <input type="submit" value="Calcular y Solicitar Folleto &rarr;">
                 </fieldset>
