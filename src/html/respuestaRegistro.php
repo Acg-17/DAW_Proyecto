@@ -13,7 +13,18 @@ $email       = isset($_POST['email']) ? trim($_POST['email']) : '';
 $sexo        = isset($_POST['sexo']) ? trim($_POST['sexo']) : '';
 $fechaNac    = isset($_POST['nacimiento']) ? trim($_POST['nacimiento']) : '';
 $ciudad      = isset($_POST['ciudad']) ? trim($_POST['ciudad']) : '';
-$pais        = isset($_POST['pais']) ? trim($_POST['pais']) : 'España';
+$paisRaw     = isset($_POST['pais']) ? trim($_POST['pais']) : 'España';
+
+$paisNombre = $paisRaw;
+if (ctype_digit($paisRaw)) {
+    foreach (obtenerPaisesBD() as $p) {
+        if ((int)$p['IdPais'] === (int)$paisRaw) {
+            $paisNombre = $p['NomPais'];
+            break;
+        }
+    }
+}
+$pais = $paisNombre;
 
 $errores = [];
 

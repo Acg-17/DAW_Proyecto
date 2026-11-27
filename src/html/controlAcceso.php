@@ -6,8 +6,6 @@
 require_once(__DIR__ . '/../php/funciones.php');
 iniciarSesionSegura();
 
-$usuariosPermitidos = require(__DIR__ . '/../php/datos_usuarios.php');
-
 // Recoger datos enviados por el formulario
 $username = isset($_POST['username']) ? trim($_POST['username']) : '';
 $password = isset($_POST['password']) ? trim($_POST['password']) : '';
@@ -21,22 +19,17 @@ if ($username === '' || $password === '') {
     exit;
 }
 
-// 2. Comprobación contra los usuarios registrados
-$usuarioEncontrado = null;
-foreach ($usuariosPermitidos as $u) {
-    if (strcasecmp($u['usuario'], $username) === 0 && $u['password'] === $password) {
-        $usuarioEncontrado = $u;
-        break;
-    }
-}
+// 2. Comprobación contra la tabla Usuarios (con respaldo estático si no hay BD)
+$usuarioEncontrado = autenticarUsuario($username, $password);
 
 // 3. Resultado de la autenticación
 if ($usuarioEncontrado !== null) {
     // Inicializar sesión de usuario
     session_regenerate_id(true);
-    $_SESSION['usuario'] = $usuarioEncontrado['usuario'];
-    $_SESSION['nombre']  = $usuarioEncontrado['nombre'];
-    $_SESSION['estilo']  = $usuarioEncontrado['estilo'] ?? 'variables.css';
+    $_SESSION['id_usuario'] = $usuarioEncontrado['id'] ?? null;
+    $_SESSION['usuario']    = $usuarioEncontrado['usuario'];
+    $_SESSION['nombre']     = $usuarioEncontrado['nombre'];
+    $_SESSION['estilo']     = $usuarioEncontrado['estilo'] ?? 'variables.css';
     unset($_SESSION['ultima_visita_recordada']);
 
     if ($recordar) {

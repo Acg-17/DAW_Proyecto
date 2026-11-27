@@ -88,7 +88,8 @@ function iniciarSesionSegura()
 }
 
 /**
- * Busca los datos de un usuario por su nombre de usuario en datos_usuarios.php.
+ * Busca los datos de un usuario por su nombre de usuario.
+ * Consulta primero la tabla Usuarios en MySQL/MariaDB y usa datos_usuarios.php como respaldo.
  *
  * @param string $login
  * @return array|null
@@ -98,11 +99,93 @@ function buscarUsuarioPorLogin($login)
     if (empty($login)) {
         return null;
     }
+
+    $db = obtenerConexionBD();
+    if ($db) {
+        try {
+            $stmt = $db->prepare("
+                SELECT u.IdUsuario, u.NomUsuario, u.Clave, u.Email, u.Sexo, u.FNacimiento,
+                       u.Ciudad, u.Pais AS PaisId, u.Foto, u.FRegistro, u.Estilo AS EstiloId,
+                       p.NomPais, e.Fichero AS EstiloFichero, e.Nombre AS EstiloNombre
+                FROM Usuarios u
+                LEFT JOIN Paises p ON u.Pais = p.IdPais
+                LEFT JOIN Estilos e ON u.Estilo = e.IdEstilo
+                WHERE u.NomUsuario = ?
+                LIMIT 1
+            ");
+            $stmt->bind_param('s', $login);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            $fila = $res ? $res->fetch_assoc() : null;
+            $stmt->close();
+
+            if ($fila) {
+                $mapaSexo = [
+                    1 => 'Hombre',
+                    2 => 'Mujer',
+                    3 => 'No binario',
+                    4 => 'Prefiero no responder'
+                ];
+                return [
+                    'id'          => (int)$fila['IdUsuario'],
+                    'usuario'     => $fila['NomUsuario'],
+                    'clave_hash'  => $fila['Clave'],
+                    'nombre'      => $fila['NomUsuario'],
+                    'email'       => $fila['Email'],
+                    'sexo_id'     => (int)$fila['Sexo'],
+                    'sexo'        => $mapaSexo[(int)$fila['Sexo']] ?? 'Prefiero no responder',
+                    'nacimiento'  => $fila['FNacimiento'],
+                    'ciudad'      => $fila['Ciudad'] ?? '',
+                    'pais_id'     => $fila['PaisId'] !== null ? (int)$fila['PaisId'] : null,
+                    'pais'        => $fila['NomPais'] ?? 'España',
+                    'foto'        => $fila['Foto'] ?? '../img/user.png',
+                    'fregistro'   => $fila['FRegistro'],
+                    'estilo_id'   => (int)$fila['EstiloId'],
+                    'estilo'      => $fila['EstiloFichero'] ?? 'variables.css',
+                    'fuente_bd'   => true
+                ];
+            }
+            return null;
+        } catch (mysqli_sql_exception $e) {
+            error_log('Error buscando usuario en BD: ' . $e->getMessage());
+        }
+    }
+
+    // Respaldo con datos estáticos si la BD no está disponible
     $usuarios = require(__DIR__ . '/datos_usuarios.php');
     foreach ($usuarios as $u) {
         if (strcasecmp($u['usuario'], $login) === 0) {
+            $u['fuente_bd'] = false;
             return $u;
         }
+    }
+    return null;
+}
+
+/**
+ * Autentica a un usuario comprobando su contraseña contra BD o respaldo estático.
+ *
+ * @param string $login
+ * @param string $password
+ * @return array|null
+ */
+function autenticarUsuario($login, $password)
+{
+    $usuario = buscarUsuarioPorLogin($login);
+    if ($usuario === null) {
+        return null;
+    }
+
+    if (!empty($usuario['fuente_bd'])) {
+        $hash = $usuario['clave_hash'] ?? '';
+        if (password_verify($password, $hash)) {
+            return $usuario;
+        }
+        return null;
+    }
+
+    if (isset($usuario['password']) && $usuario['password'] === $password) {
+        return $usuario;
     }
     return null;
 }
@@ -794,13 +877,13 @@ function buscarAnunciosAvanzadaBD(array $filtros)
             $types .= 'd';
         }
 
-        if (!empty($filtros['fechaDesde'])) {
+        if (!empty($filtros['fechaDesde']) && validarFechaYmd($filtros['fechaDesde'])) {
             $sql .= " AND a.FRegistro >= ?";
             $params[] = $filtros['fechaDesde'] . ' 00:00:00';
             $types .= 's';
         }
 
-        if (!empty($filtros['fechaHasta'])) {
+        if (!empty($filtros['fechaHasta']) && validarFechaYmd($filtros['fechaHasta'])) {
             $sql .= " AND a.FRegistro <= ?";
             $params[] = $filtros['fechaHasta'] . ' 23:59:59';
             $types .= 's';
@@ -936,4 +1019,232 @@ function obtenerFotosAnuncioBD($idAnuncio)
         error_log('Error obteniendo fotos de anuncio BD: ' . $e->getMessage());
         return null;
     }
+}
+
+function validarFechaYmd($fecha)
+{
+    if (!is_string($fecha) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha)) {
+        return false;
+    }
+    $dt = DateTime::createFromFormat('Y-m-d', $fecha);
+    return $dt && $dt->format('Y-m-d') === $fecha;
+}
+
+function obtenerTiposMensajesBD()
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return [
+            ['IdTMensaje' => 1, 'NomTMensaje' => 'Más información'],
+            ['IdTMensaje' => 2, 'NomTMensaje' => 'Solicitar una cita'],
+            ['IdTMensaje' => 3, 'NomTMensaje' => 'Comunicar una oferta']
+        ];
+    }
+    try {
+        $res = $db->query("SELECT IdTMensaje, NomTMensaje FROM TiposMensajes ORDER BY IdTMensaje ASC");
+        return $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error obteniendo tipos de mensajes: ' . $e->getMessage());
+        return [];
+    }
+}
+
+function obtenerEstilosBD()
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return [
+            ['IdEstilo' => 1, 'Nombre' => 'Estilo principal', 'Descripcion' => 'Diseño estándar luminoso de HabitaQ', 'Fichero' => 'variables.css'],
+            ['IdEstilo' => 2, 'Nombre' => 'Tema oscuro / Modo noche', 'Descripcion' => 'Esquema oscuro de bajo brillo para entornos con poca luz', 'Fichero' => 'variables-oscuro.css'],
+            ['IdEstilo' => 3, 'Nombre' => 'Letras grandes', 'Descripcion' => 'Tipografía ampliada para facilitar la lectura', 'Fichero' => 'variables-letra-grande.css'],
+            ['IdEstilo' => 4, 'Nombre' => 'Alto contraste', 'Descripcion' => 'Paleta de contraste elevado conforme a WCAG AAA', 'Fichero' => 'variables-contraste.css'],
+            ['IdEstilo' => 5, 'Nombre' => 'Alto contraste + Letras grandes', 'Descripcion' => 'Combinación de alto contraste y tipografía ampliada', 'Fichero' => 'variables-accesibilidad-combinada.css']
+        ];
+    }
+    try {
+        $res = $db->query("SELECT IdEstilo, Nombre, Descripcion, Fichero FROM Estilos ORDER BY IdEstilo ASC");
+        return $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error obteniendo estilos: ' . $e->getMessage());
+        return [];
+    }
+}
+
+function obtenerAnunciosUsuarioBD($usuarioLogin)
+{
+    $db = obtenerConexionBD();
+    if ($db) {
+        try {
+            $stmt = $db->prepare("
+                SELECT a.IdAnuncio, a.Titulo, a.FPrincipal, a.Alternativo, a.Precio, a.Ciudad, a.FRegistro,
+                       p.NomPais, tv.NomTVivienda, ta.NomTAnuncio
+                FROM Anuncios a
+                JOIN Usuarios u ON a.Usuario = u.IdUsuario
+                JOIN Paises p ON a.Pais = p.IdPais
+                JOIN TiposViviendas tv ON a.TVivienda = tv.IdTVivienda
+                JOIN TiposAnuncios ta ON a.TAnuncio = ta.IdTAnuncio
+                WHERE u.NomUsuario = ?
+                ORDER BY a.FRegistro DESC
+            ");
+            $stmt->bind_param('s', $usuarioLogin);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            $anuncios = $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
+            $stmt->close();
+            return $anuncios;
+        } catch (mysqli_sql_exception $e) {
+            error_log('Error obteniendo anuncios del usuario BD: ' . $e->getMessage());
+        }
+    }
+
+    // Respaldo con datos estáticos
+    $datos = require(__DIR__ . '/datos_anuncios.php');
+    $lista = [];
+    foreach ([$datos['impar'], $datos['par']] as $item) {
+        $lista[] = [
+            'IdAnuncio'    => $item['id'],
+            'Titulo'       => $item['titulo'],
+            'FPrincipal'   => $item['fotoPrincipal'],
+            'Alternativo'  => $item['titulo'],
+            'Precio'       => $item['precio_num'],
+            'Ciudad'       => $item['ciudad'],
+            'NomPais'      => $item['pais'],
+            'NomTVivienda' => $item['tipoVivienda'],
+            'NomTAnuncio'  => $item['tipoAnuncio'],
+            'FRegistro'    => '2026-09-15 10:00:00'
+        ];
+    }
+    return $lista;
+}
+
+function obtenerMensajesUsuarioBD($usuarioLogin)
+{
+    $db = obtenerConexionBD();
+    if ($db) {
+        try {
+            $sqlRecibidos = "
+                SELECT m.IdMensaje, m.Texto, m.FRegistro, tm.NomTMensaje,
+                       a.IdAnuncio, a.Titulo AS AnuncioTitulo, uo.NomUsuario AS OtroUsuario
+                FROM Mensajes m
+                JOIN TiposMensajes tm ON m.TMensaje = tm.IdTMensaje
+                JOIN Anuncios a ON m.Anuncio = a.IdAnuncio
+                JOIN Usuarios uo ON m.UsuOrigen = uo.IdUsuario
+                JOIN Usuarios ud ON m.UsuDestino = ud.IdUsuario
+                WHERE ud.NomUsuario = ?
+                ORDER BY m.FRegistro DESC
+            ";
+            $stmtRec = $db->prepare($sqlRecibidos);
+            $stmtRec->bind_param('s', $usuarioLogin);
+            $stmtRec->execute();
+            $recibidos = $stmtRec->get_result()->fetch_all(MYSQLI_ASSOC);
+            $stmtRec->close();
+
+            $sqlEnviados = "
+                SELECT m.IdMensaje, m.Texto, m.FRegistro, tm.NomTMensaje,
+                       a.IdAnuncio, a.Titulo AS AnuncioTitulo, ud.NomUsuario AS OtroUsuario
+                FROM Mensajes m
+                JOIN TiposMensajes tm ON m.TMensaje = tm.IdTMensaje
+                JOIN Anuncios a ON m.Anuncio = a.IdAnuncio
+                JOIN Usuarios uo ON m.UsuOrigen = uo.IdUsuario
+                JOIN Usuarios ud ON m.UsuDestino = ud.IdUsuario
+                WHERE uo.NomUsuario = ?
+                ORDER BY m.FRegistro DESC
+            ";
+            $stmtEnv = $db->prepare($sqlEnviados);
+            $stmtEnv->bind_param('s', $usuarioLogin);
+            $stmtEnv->execute();
+            $enviados = $stmtEnv->get_result()->fetch_all(MYSQLI_ASSOC);
+            $stmtEnv->close();
+
+            return ['recibidos' => $recibidos, 'enviados' => $enviados];
+        } catch (mysqli_sql_exception $e) {
+            error_log('Error obteniendo mensajes del usuario BD: ' . $e->getMessage());
+        }
+    }
+
+    // Respaldo estático
+    return [
+        'recibidos' => [
+            [
+                'IdMensaje'     => 1,
+                'OtroUsuario'   => 'Carlos Ruiz',
+                'AnuncioTitulo' => 'Casa moderna con jardín',
+                'IdAnuncio'     => 1,
+                'NomTMensaje'   => 'Solicitar una cita',
+                'Texto'         => '¿Sería posible concertar una visita este fin de semana? Muchas gracias.',
+                'FRegistro'     => '2026-11-04 10:15:00'
+            ],
+            [
+                'IdMensaje'     => 2,
+                'OtroUsuario'   => 'Marta Gómez',
+                'AnuncioTitulo' => 'Chalet junto al mar',
+                'IdAnuncio'     => 2,
+                'NomTMensaje'   => 'Más información',
+                'Texto'         => 'Hola, me gustaría saber si la vivienda dispone de plaza de garaje incluida.',
+                'FRegistro'     => '2026-11-03 16:30:00'
+            ]
+        ],
+        'enviados' => [
+            [
+                'IdMensaje'     => 3,
+                'OtroUsuario'   => 'Antonio Carbonell',
+                'AnuncioTitulo' => 'Casa moderna con jardín',
+                'IdAnuncio'     => 1,
+                'NomTMensaje'   => 'Comunicar una oferta',
+                'Texto'         => 'Buenos días, estoy muy interesado en el inmueble y me gustaría presentar una propuesta.',
+                'FRegistro'     => '2026-11-02 12:00:00'
+            ]
+        ]
+    ];
+}
+
+function obtenerMensajesAnuncioBD($idAnuncio)
+{
+    $idAnuncio = (int)$idAnuncio;
+    if ($idAnuncio <= 0) {
+        return null;
+    }
+
+    $anuncio = obtenerFotosAnuncioBD($idAnuncio);
+    $db = obtenerConexionBD();
+    if ($db && $anuncio) {
+        try {
+            $stmt = $db->prepare("
+                SELECT m.IdMensaje, m.Texto, m.FRegistro, tm.NomTMensaje, uo.NomUsuario AS Remitente
+                FROM Mensajes m
+                JOIN TiposMensajes tm ON m.TMensaje = tm.IdTMensaje
+                JOIN Usuarios uo ON m.UsuOrigen = uo.IdUsuario
+                WHERE m.Anuncio = ?
+                ORDER BY m.FRegistro DESC
+            ");
+            $stmt->bind_param('i', $idAnuncio);
+            $stmt->execute();
+            $anuncio['Mensajes'] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+            $stmt->close();
+            return $anuncio;
+        } catch (mysqli_sql_exception $e) {
+            error_log('Error obteniendo mensajes del anuncio BD: ' . $e->getMessage());
+        }
+    }
+
+    // Respaldo estático
+    $datos = obtenerDatosAnuncio($idAnuncio);
+    return [
+        'IdAnuncio'    => $idAnuncio,
+        'Titulo'       => $datos['titulo'],
+        'Ciudad'       => $datos['ciudad'],
+        'NomPais'      => $datos['pais'],
+        'Precio'       => $datos['precio_num'],
+        'NomTVivienda' => $datos['tipoVivienda'],
+        'NomTAnuncio'  => $datos['tipoAnuncio'],
+        'Mensajes'     => [
+            [
+                'IdMensaje'   => 1,
+                'Remitente'   => 'Carlos Ruiz',
+                'NomTMensaje' => 'Solicitar una cita',
+                'Texto'       => '¿Sería posible concertar una visita este fin de semana? Muchas gracias.',
+                'FRegistro'   => '2026-11-04 10:15:00'
+            ]
+        ]
+    ];
 }

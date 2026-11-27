@@ -5,6 +5,8 @@
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
 
+$paisesBD = obtenerPaisesBD();
+$anunciosUsuario = obtenerAnunciosUsuarioBD($usuarioActual);
 $esRegistrado = ($usuarioActual !== '');
 $title = 'Solicitar Folleto Publicitario';
 
@@ -169,16 +171,9 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                         <label for="pais">País: *</label>
                         <select id="pais" name="pais">
-                            <option value="Alemania">Alemania</option>
-                            <option value="Andorra">Andorra</option>
-                            <option value="Argentina">Argentina</option>
-                            <option value="Bélgica">Bélgica</option>
-                            <option value="España" selected>España</option>
-                            <option value="Estados Unidos">Estados Unidos</option>
-                            <option value="Francia">Francia</option>
-                            <option value="Italia">Italia</option>
-                            <option value="Portugal">Portugal</option>
-                            <option value="Reino Unido">Reino Unido</option>
+                            <?php foreach ($paisesBD as $p): ?>
+                                <option value="<?= e($p['NomPais']); ?>" <?= ($p['NomPais'] === 'España') ? 'selected' : ''; ?>><?= e($p['NomPais']); ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </fieldset>
 
@@ -219,8 +214,15 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                     <label for="anuncioId">Anuncio a imprimir: *</label>
                     <select name="anuncioId" id="anuncioId">
-                        <option value="1">Anuncio #1: Casa moderna con jardín (Valencia)</option>
-                        <option value="2">Anuncio #2: Chalet junto al mar (Alicante)</option>
+                        <?php if (!empty($anunciosUsuario)): ?>
+                            <?php foreach ($anunciosUsuario as $ad): ?>
+                                <option value="<?= (int)$ad['IdAnuncio']; ?>">
+                                    Anuncio #<?= (int)$ad['IdAnuncio']; ?>: <?= e($ad['Titulo']); ?> (<?= e($ad['Ciudad']); ?>)
+                                </option>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <option value="" disabled selected>No tienes anuncios publicados</option>
+                        <?php endif; ?>
                     </select>
 
                     <label for="fechaRecepcion">Fecha deseada de recepción:</label>

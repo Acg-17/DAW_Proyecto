@@ -5,8 +5,13 @@
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
 
+$datosMensajes = obtenerMensajesUsuarioBD($usuarioActual);
+$recibidos = $datosMensajes['recibidos'] ?? [];
+$enviados = $datosMensajes['enviados'] ?? [];
+$totalRecibidos = count($recibidos);
+$totalEnviados = count($enviados);
+
 $title = 'Mis Mensajes';
-$esRegistrado = true;
 
 require_once(__DIR__ . '/../php/cabecera.php');
 require_once(__DIR__ . '/../php/inicio.php');
@@ -22,60 +27,65 @@ require_once(__DIR__ . '/../php/inicio.php');
         </header>
 
         <section>
-            <h3><i class="fa-solid fa-inbox" role="img" aria-label="Recibidos"></i> Mensajes Recibidos</h3>
-            <table style="width: 100%;">
-                <caption>Buzón de entrada de comunicaciones</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Remitente</th>
-                        <th scope="col">Anuncio de referencia</th>
-                        <th scope="col">Tipo de mensaje</th>
-                        <th scope="col">Contenido del mensaje</th>
-                        <th scope="col">Fecha</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Carlos Ruiz</strong></td>
-                        <td>Casa moderna con jardín</td>
-                        <td>Solicitar cita</td>
-                        <td>¿Sería posible concertar una visita este fin de semana? Muchas gracias.</td>
-                        <td>04/11/2026</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Marta Gómez</strong></td>
-                        <td>Chalet junto al mar</td>
-                        <td>Más información</td>
-                        <td>Hola, me gustaría saber si la vivienda dispone de plaza de garaje incluida.</td>
-                        <td>03/11/2026</td>
-                    </tr>
-                </tbody>
-            </table>
+            <h3><i class="fa-solid fa-inbox" role="img" aria-label="Recibidos"></i> Mensajes Recibidos (<?= $totalRecibidos; ?>)</h3>
+            <?php if ($totalRecibidos > 0): ?>
+                <table style="width: 100%;">
+                    <caption>Buzón de entrada de comunicaciones</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Remitente</th>
+                            <th scope="col">Anuncio de referencia</th>
+                            <th scope="col">Tipo de mensaje</th>
+                            <th scope="col">Contenido del mensaje</th>
+                            <th scope="col">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($recibidos as $msg): ?>
+                            <tr>
+                                <td><strong><?= e($msg['OtroUsuario']); ?></strong></td>
+                                <td><a href="verAnuncio.php?id=<?= (int)$msg['IdAnuncio']; ?>"><?= e($msg['AnuncioTitulo']); ?></a></td>
+                                <td><?= e($msg['NomTMensaje']); ?></td>
+                                <td><?= nl2br(e($msg['Texto'])); ?></td>
+                                <td><?= !empty($msg['FRegistro']) ? date('d/m/Y H:i', strtotime($msg['FRegistro'])) : ''; ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php else: ?>
+                <p>No has recibido ningún mensaje todavía.</p>
+            <?php endif; ?>
         </section>
 
         <section>
-            <h3><i class="fa-solid fa-paper-plane" role="img" aria-label="Enviados"></i> Mensajes Enviados</h3>
-            <table style="width: 100%;">
-                <caption>Registro de comunicaciones remitidas</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Destinatario</th>
-                        <th scope="col">Anuncio de referencia</th>
-                        <th scope="col">Tipo de comunicación</th>
-                        <th scope="col">Mensaje enviado</th>
-                        <th scope="col">Fecha</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Antonio Carbonell</strong></td>
-                        <td>Casa moderna con jardín</td>
-                        <td>Oferta económica</td>
-                        <td>Buenos días, estoy muy interesado en el inmueble y me gustaría presentar una propuesta.</td>
-                        <td>02/11/2026</td>
-                    </tr>
-                </tbody>
-            </table>
+            <h3><i class="fa-solid fa-paper-plane" role="img" aria-label="Enviados"></i> Mensajes Enviados (<?= $totalEnviados; ?>)</h3>
+            <?php if ($totalEnviados > 0): ?>
+                <table style="width: 100%;">
+                    <caption>Registro de comunicaciones remitidas</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Destinatario</th>
+                            <th scope="col">Anuncio de referencia</th>
+                            <th scope="col">Tipo de comunicación</th>
+                            <th scope="col">Mensaje enviado</th>
+                            <th scope="col">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($enviados as $msg): ?>
+                            <tr>
+                                <td><strong><?= e($msg['OtroUsuario']); ?></strong></td>
+                                <td><a href="detalleAdd.php?id=<?= (int)$msg['IdAnuncio']; ?>"><?= e($msg['AnuncioTitulo']); ?></a></td>
+                                <td><?= e($msg['NomTMensaje']); ?></td>
+                                <td><?= nl2br(e($msg['Texto'])); ?></td>
+                                <td><?= !empty($msg['FRegistro']) ? date('d/m/Y H:i', strtotime($msg['FRegistro'])) : ''; ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php else: ?>
+                <p>No has enviado ningún mensaje todavía.</p>
+            <?php endif; ?>
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
                 <a href="menuUsuario.php" class="conBorde"><i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a mi perfil</a>

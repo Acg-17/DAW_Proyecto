@@ -4,9 +4,12 @@
  */
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
-$anuncios = require(__DIR__ . '/../php/datos_anuncios.php');
 
 $idFijo = isset($_GET['id']) ? (int)$_GET['id'] : null;
+if ($idFijo !== null && $idFijo <= 0) {
+    $idFijo = null;
+}
+$anunciosUsuario = obtenerAnunciosUsuarioBD($usuarioActual);
 $title = 'Añadir Fotografía a Anuncio';
 $esRegistrado = true;
 
@@ -43,8 +46,9 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                     <label for="anuncio">Anuncio asociado: *</label>
                     <?php if ($idFijo !== null): ?>
-                        <?php 
-                            $nombreAnuncioFijo = ($idFijo % 2 === 0) ? $anuncios['par']['titulo'] : $anuncios['impar']['titulo'];
+                        <?php
+                            $adFijo = obtenerDatosAnuncio($idFijo);
+                            $nombreAnuncioFijo = $adFijo['titulo'] ?? ('Anuncio #' . $idFijo);
                         ?>
                         <select id="anuncio_bloqueado" disabled style="background-color: var(--color-fondo); color: var(--color-texto);">
                             <option selected>Anuncio #<?= $idFijo; ?>: <?= e($nombreAnuncioFijo); ?></option>
@@ -53,8 +57,9 @@ require_once(__DIR__ . '/../php/inicio.php');
                     <?php else: ?>
                         <select name="anuncio" id="anuncio">
                             <option value="" selected disabled>-- Selecciona un anuncio en el que incluir la foto --</option>
-                            <option value="1">Anuncio #1: <?= e($anuncios['impar']['titulo']); ?> (Valencia)</option>
-                            <option value="2">Anuncio #2: <?= e($anuncios['par']['titulo']); ?> (Alicante)</option>
+                            <?php foreach ($anunciosUsuario as $ad): ?>
+                                <option value="<?= (int)$ad['IdAnuncio']; ?>">Anuncio #<?= (int)$ad['IdAnuncio']; ?>: <?= e($ad['Titulo']); ?> (<?= e($ad['Ciudad']); ?>)</option>
+                            <?php endforeach; ?>
                         </select>
                     <?php endif; ?>
 

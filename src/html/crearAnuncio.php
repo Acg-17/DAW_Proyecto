@@ -5,6 +5,10 @@
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
 
+$tiposAnunciosBD = obtenerTiposAnunciosBD();
+$tiposViviendasBD = obtenerTiposViviendasBD();
+$paisesBD = obtenerPaisesBD();
+
 $title = 'Publicar Nuevo Anuncio';
 $esRegistrado = true;
 
@@ -64,17 +68,16 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                     <label for="tipoAnuncio">Tipo de operación: *</label>
                     <select name="tipoAnuncio" id="tipoAnuncio">
-                        <option value="Venta">Venta</option>
-                        <option value="Alquiler">Alquiler</option>
+                        <?php foreach ($tiposAnunciosBD as $ta): ?>
+                            <option value="<?= e($ta['NomTAnuncio']); ?>"><?= e($ta['NomTAnuncio']); ?></option>
+                        <?php endforeach; ?>
                     </select>
 
                     <label for="tipoVivienda">Tipo de vivienda: *</label>
                     <select name="tipoVivienda" id="tipoVivienda">
-                        <option value="Piso">Piso</option>
-                        <option value="Chalet">Chalet</option>
-                        <option value="Ático">Ático</option>
-                        <option value="Dúplex">Dúplex</option>
-                        <option value="Casa rústica">Casa rústica</option>
+                        <?php foreach ($tiposViviendasBD as $tv): ?>
+                            <option value="<?= e($tv['NomTVivienda']); ?>"><?= e($tv['NomTVivienda']); ?></option>
+                        <?php endforeach; ?>
                     </select>
 
                     <label for="precio">Precio (€): *</label>
@@ -88,7 +91,11 @@ require_once(__DIR__ . '/../php/inicio.php');
                     <input type="text" name="ciudad" id="ciudad" placeholder="Ej: Valencia">
 
                     <label for="pais">País: *</label>
-                    <input type="text" name="pais" id="pais" value="España">
+                    <select name="pais" id="pais">
+                        <?php foreach ($paisesBD as $p): ?>
+                            <option value="<?= e($p['NomPais']); ?>" <?= ($p['NomPais'] === 'España') ? 'selected' : ''; ?>><?= e($p['NomPais']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </fieldset>
 
                 <fieldset>

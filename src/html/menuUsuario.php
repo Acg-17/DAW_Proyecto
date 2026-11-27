@@ -5,12 +5,19 @@
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
 
-$usuarios = require(__DIR__ . '/../php/datos_usuarios.php');
-
-// Buscar datos del usuario autenticado
+// Buscar datos del usuario autenticado en BD o respaldo estático
 $datosUsuario = buscarUsuarioPorLogin($usuarioActual);
 if ($datosUsuario === null) {
-    $datosUsuario = $usuarios[0];
+    $datosUsuario = [
+        'usuario'    => $usuarioActual,
+        'nombre'     => $usuarioActual,
+        'email'      => '',
+        'sexo'       => 'Hombre',
+        'nacimiento' => '',
+        'ciudad'     => '',
+        'pais'       => 'España',
+        'foto'       => '../img/user.png'
+    ];
 }
 
 // Mensaje de actualización simulada si se envía el formulario
@@ -83,6 +90,8 @@ require_once(__DIR__ . '/../php/inicio.php');
         <section id="panelAcciones">
             <h2><i class="fa-solid fa-compass" role="img" aria-label="Opciones"></i> Panel de Gestión</h2>
             <p>
+                <a href="misDatos.php" class="conBorde"><i class="fa-solid fa-user-gear" role="img" aria-label="Mis datos"></i> Mis datos</a>
+                <a href="configurar.php" class="conBorde"><i class="fa-solid fa-palette" role="img" aria-label="Configurar"></i> Configurar estilo</a>
                 <a href="crearAnuncio.php" class="conBorde"><i class="fa-solid fa-circle-plus" role="img" aria-label="Crear"></i> Publicar nuevo anuncio</a>
                 <a href="misAnuncios.php" class="conBorde"><i class="fa-solid fa-list-check" role="img" aria-label="Mis Anuncios"></i> Mis anuncios</a>
                 <a href="anadirFoto.php" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Fotos"></i> Añadir foto a anuncio</a>

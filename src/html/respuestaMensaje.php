@@ -5,11 +5,10 @@
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
 
-$tiposValidos = [
-    'info'   => 'Más información sobre el inmueble',
-    'cita'   => 'Solicitar una cita para visita',
-    'oferta' => 'Comunicar una oferta económica'
-];
+$tiposValidos = [];
+foreach (obtenerTiposMensajesBD() as $tm) {
+    $tiposValidos[(string)$tm['IdTMensaje']] = $tm['NomTMensaje'];
+}
 
 // Recoger datos enviados por POST
 $anuncioId       = isset($_POST['anuncioId']) ? (int)$_POST['anuncioId'] : 1;

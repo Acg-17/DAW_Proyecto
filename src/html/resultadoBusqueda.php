@@ -39,6 +39,35 @@ if ($searchRapida !== '') {
 
 $totalResultados = count($resultados);
 
+// Mapear IDs a nombres legibles para el resumen de criterios
+$nombreTipoAnuncio = $tipoAnuncio;
+if ($tipoAnuncio !== '') {
+    foreach (obtenerTiposAnunciosBD() as $ta) {
+        if ((string)$ta['IdTAnuncio'] === $tipoAnuncio) {
+            $nombreTipoAnuncio = $ta['NomTAnuncio'];
+            break;
+        }
+    }
+}
+$nombreTipoVivienda = $tipoVivienda;
+if ($tipoVivienda !== '') {
+    foreach (obtenerTiposViviendasBD() as $tv) {
+        if ((string)$tv['IdTVivienda'] === $tipoVivienda) {
+            $nombreTipoVivienda = $tv['NomTVivienda'];
+            break;
+        }
+    }
+}
+$nombrePais = $pais;
+if ($pais !== '') {
+    foreach (obtenerPaisesBD() as $p) {
+        if ((string)$p['IdPais'] === $pais) {
+            $nombrePais = $p['NomPais'];
+            break;
+        }
+    }
+}
+
 require_once(__DIR__ . '/../php/cabecera.php');
 require_once(__DIR__ . '/../php/inicio.php');
 ?>
@@ -53,16 +82,16 @@ require_once(__DIR__ . '/../php/inicio.php');
                     <li>Término de búsqueda rápida: <strong><?= e($searchRapida); ?></strong></li>
                 <?php endif; ?>
                 <?php if ($tipoAnuncio !== ''): ?>
-                    <li>Tipo de anuncio: <strong><?= e($tipoAnuncio); ?></strong></li>
+                    <li>Tipo de anuncio: <strong><?= e($nombreTipoAnuncio); ?></strong></li>
                 <?php endif; ?>
                 <?php if ($tipoVivienda !== ''): ?>
-                    <li>Tipo de vivienda: <strong><?= e($tipoVivienda); ?></strong></li>
+                    <li>Tipo de vivienda: <strong><?= e($nombreTipoVivienda); ?></strong></li>
                 <?php endif; ?>
                 <?php if ($ciudad !== ''): ?>
                     <li>Ciudad: <strong><?= e($ciudad); ?></strong></li>
                 <?php endif; ?>
                 <?php if ($pais !== ''): ?>
-                    <li>País: <strong><?= e($pais); ?></strong></li>
+                    <li>País: <strong><?= e($nombrePais); ?></strong></li>
                 <?php endif; ?>
                 <?php if ($precioMin !== '' || $precioMax !== ''): ?>
                     <li>Rango de precio: <strong><?= e($precioMin ?: '0'); ?> €</strong> hasta <strong><?= e($precioMax ? $precioMax . ' €' : 'Sin límite'); ?></strong></li>
@@ -116,11 +145,6 @@ require_once(__DIR__ . '/../php/inicio.php');
             </div>
         </section>
     </main>
-                </p>
-            </div>
-        </section>
-    </main>
-
 <?php
 require_once(__DIR__ . '/../php/pie.php');
 ?>

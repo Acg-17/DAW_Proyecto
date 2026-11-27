@@ -4,11 +4,14 @@
  */
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
-$anuncios = require(__DIR__ . '/../php/datos_anuncios.php');
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 1;
-$clave = ($id % 2 === 0) ? 'par' : 'impar';
-$anuncio = $anuncios[$clave];
+if ($id <= 0) {
+    $id = 1;
+}
+
+$anuncio = obtenerDatosAnuncio($id);
+$tiposMensajesBD = obtenerTiposMensajesBD();
 
 $title = 'Contactar con el Anunciante';
 $esRegistrado = true;
@@ -38,9 +41,9 @@ require_once(__DIR__ . '/../php/inicio.php');
 
                     <label for="messageType">Tipo de comunicación: *</label>
                     <select name="messageType" id="messageType">
-                        <option value="info">Más información sobre el inmueble</option>
-                        <option value="cita">Solicitar una cita para visita</option>
-                        <option value="oferta">Comunicar una oferta económica</option>
+                        <?php foreach ($tiposMensajesBD as $tm): ?>
+                            <option value="<?= (int)$tm['IdTMensaje']; ?>"><?= e($tm['NomTMensaje']); ?></option>
+                        <?php endforeach; ?>
                     </select>
 
                     <label for="message">Texto del mensaje: *</label>
