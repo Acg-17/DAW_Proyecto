@@ -392,8 +392,18 @@ function obtenerDatosAnuncio($id)
 function obtenerConexionBD()
 {
     static $mysqli = null;
+    static $intentado = false;
     if ($mysqli !== null) {
         return $mysqli;
+    }
+    if ($intentado) {
+        return null;
+    }
+    $intentado = true;
+
+    // Verificar que la extensión mysqli esté habilitada en el entorno PHP
+    if (!extension_loaded('mysqli') || !function_exists('mysqli_report') || !class_exists('mysqli')) {
+        return null;
     }
 
     $config = obtenerConfigBD();
@@ -401,13 +411,22 @@ function obtenerConexionBD()
         return null;
     }
 
-    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
     $host = $config['Server'] ?? 'localhost';
     $usuario = $config['User'] ?? 'root';
     $password = $config['Password'] ?? '';
     $bd = $config['Database'] ?? 'pibd';
     $charset = $config['Charset'] ?? 'utf8mb4';
+
+    // Comprobación rápida de puerto en local para responder instantáneamente si MySQL está apagado
+    if ($host === 'localhost' || $host === '127.0.0.1') {
+        $testSocket = @fsockopen('127.0.0.1', 3306, $errno, $errstr, 0.15);
+        if (!$testSocket) {
+            return null;
+        }
+        fclose($testSocket);
+    }
+
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
     try {
         $mysqli = new mysqli($host, $usuario, $password, $bd);
@@ -421,10 +440,8 @@ function obtenerConexionBD()
                 $mysqli->set_charset($charset);
                 return $mysqli;
             } catch (mysqli_sql_exception $e2) {
-                error_log('Error conectando a MySQL: ' . $e2->getMessage());
+                // Servidor MySQL no disponible o base de datos aún no creada
             }
-        } else {
-            error_log('Error conectando a MySQL: ' . $e->getMessage());
         }
         return null;
     }
