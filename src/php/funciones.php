@@ -1248,3 +1248,728 @@ function obtenerMensajesAnuncioBD($idAnuncio)
         ]
     ];
 }
+
+// ============================================================================
+// PRÁCTICA 10: OPERACIONES DE ESCRITURA (INSERT, UPDATE, DELETE) CON SENTENCIAS PREPARADAS
+// ============================================================================
+
+if (!defined('FOTOS_POR_PAGINA_FOLLETO')) {
+    define('FOTOS_POR_PAGINA_FOLLETO', 3);
+}
+
+/**
+ * Calcula las tarifas de un folleto a partir del número real de fotos del anuncio,
+ * usando la constante configurable FOTOS_POR_PAGINA_FOLLETO.
+ *
+ * @param int  $numFotos
+ * @param bool $color
+ * @param int  $resolucion
+ * @param int  $copias
+ * @return array
+ */
+function calcularTarifaFolletoPorFotos($numFotos, $color = false, $resolucion = 300, $copias = 1)
+{
+    $numFotos = max(0, (int)$numFotos);
+    $fotosPorPagina = max(1, (int)FOTOS_POR_PAGINA_FOLLETO);
+    $paginas = max(1, (int)ceil(($numFotos > 0 ? $numFotos : 1) / $fotosPorPagina));
+    $copias = max(1, min(99, (int)$copias));
+
+    $precioBase = 10.0;
+    $costePaginas = 0.0;
+    for ($i = 1; $i <= $paginas; $i++) {
+        if ($i < 5) {
+            $costePaginas += 2.0;
+        } elseif ($i <= 10) {
+            $costePaginas += 1.8;
+        } else {
+            $costePaginas += 1.6;
+        }
+    }
+
+    $extraColorPorFoto = $color ? 0.5 : 0.0;
+    $extraDpiPorFoto = ($resolucion > 300) ? 0.2 : 0.0;
+    $costeFotos = ($extraColorPorFoto + $extraDpiPorFoto) * $numFotos;
+
+    $costeUnitario = $precioBase + $costePaginas + $costeFotos;
+    $costeTotal = $costeUnitario * $copias;
+
+    return [
+        'paginas'        => $paginas,
+        'fotos'          => $numFotos,
+        'fotosPorPagina' => $fotosPorPagina,
+        'color'          => $color,
+        'resolucion'     => $resolucion,
+        'copias'         => $copias,
+        'precioBase'     => $precioBase,
+        'costePaginas'   => $costePaginas,
+        'costeFotos'     => $costeFotos,
+        'costeUnitario'  => $costeUnitario,
+        'costeTotal'     => $costeTotal,
+    ];
+}
+
+/**
+ * Comprueba si ya existe un usuario con el mismo NomUsuario en la BD
+ * (opcionalmente excluyendo un IdUsuario concreto en modificaciones).
+ *
+ * @param string   $nomUsuario
+ * @param int|null $excluirId
+ * @return bool
+ */
+function existeNombreUsuarioBD($nomUsuario, $excluirId = null)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return false;
+    }
+    try {
+        if ($excluirId !== null) {
+            $stmt = $db->prepare("SELECT IdUsuario FROM Usuarios WHERE NomUsuario = ? AND IdUsuario <> ? LIMIT 1");
+            $excluirIdInt = (int)$excluirId;
+            $stmt->bind_param('si', $nomUsuario, $excluirIdInt);
+        } else {
+            $stmt = $db->prepare("SELECT IdUsuario FROM Usuarios WHERE NomUsuario = ? LIMIT 1");
+            $stmt->bind_param('s', $nomUsuario);
+        }
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $existe = ($res && $res->num_rows > 0);
+        $stmt->close();
+        return $existe;
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error comprobando duplicado de NomUsuario: ' . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Inserta un nuevo usuario en la tabla Usuarios con contraseña hasheada.
+ *
+ * @param array $datos Datos validados por validarDatosUsuarioServidor()
+ * @return array ['ok' => bool, 'id' => int|null, 'error' => string|null]
+ */
+function insertarUsuarioBD(array $datos)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    if (existeNombreUsuarioBD($datos['usuario'])) {
+        return ['ok' => false, 'id' => null, 'error' => 'Ya existe una cuenta registrada con ese nombre de usuario.'];
+    }
+
+    try {
+        $hash = password_hash($datos['password'], PASSWORD_DEFAULT);
+        $ciudad = ($datos['ciudad'] !== '') ? $datos['ciudad'] : null;
+        $paisId = $datos['pais_id']; // puede ser null
+        $foto = '../img/user.png';
+        $estiloDefecto = 1;
+
+        $stmt = $db->prepare("
+            INSERT INTO Usuarios (NomUsuario, Clave, Email, Sexo, FNacimiento, Ciudad, Pais, Foto, Estilo)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+        $sexoId = (int)$datos['sexo_id'];
+        $stmt->bind_param(
+            'sssissisi',
+            $datos['usuario'],
+            $hash,
+            $datos['email'],
+            $sexoId,
+            $datos['nacimiento'],
+            $ciudad,
+            $paisId,
+            $foto,
+            $estiloDefecto
+        );
+        $stmt->execute();
+        $nuevoId = (int)$db->insert_id;
+        $stmt->close();
+
+        return ['ok' => true, 'id' => $nuevoId, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error insertando usuario en BD: ' . $e->getMessage());
+        return ['ok' => false, 'id' => null, 'error' => 'Error al registrar el usuario en la base de datos.'];
+    }
+}
+
+/**
+ * Actualiza los datos de un usuario existente en la tabla Usuarios.
+ *
+ * @param int   $idUsuario
+ * @param array $datos Datos validados por validarDatosUsuarioServidor(..., 'edicion')
+ * @return array ['ok' => bool, 'error' => string|null]
+ */
+function actualizarUsuarioBD($idUsuario, array $datos)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $idUsuario = (int)$idUsuario;
+    if (existeNombreUsuarioBD($datos['usuario'], $idUsuario)) {
+        return ['ok' => false, 'error' => 'El nombre de usuario elegido ya está en uso por otra cuenta.'];
+    }
+
+    try {
+        $ciudad = ($datos['ciudad'] !== '') ? $datos['ciudad'] : null;
+        $paisId = $datos['pais_id'];
+        $sexoId = (int)$datos['sexo_id'];
+
+        if (!empty($datos['cambiar_pass'])) {
+            $hash = password_hash($datos['password'], PASSWORD_DEFAULT);
+            $stmt = $db->prepare("
+                UPDATE Usuarios
+                SET NomUsuario = ?, Clave = ?, Email = ?, Sexo = ?, FNacimiento = ?, Ciudad = ?, Pais = ?
+                WHERE IdUsuario = ?
+            ");
+            $stmt->bind_param(
+                'sssissii',
+                $datos['usuario'],
+                $hash,
+                $datos['email'],
+                $sexoId,
+                $datos['nacimiento'],
+                $ciudad,
+                $paisId,
+                $idUsuario
+            );
+        } else {
+            $stmt = $db->prepare("
+                UPDATE Usuarios
+                SET NomUsuario = ?, Email = ?, Sexo = ?, FNacimiento = ?, Ciudad = ?, Pais = ?
+                WHERE IdUsuario = ?
+            ");
+            $stmt->bind_param(
+                'ssissii',
+                $datos['usuario'],
+                $datos['email'],
+                $sexoId,
+                $datos['nacimiento'],
+                $ciudad,
+                $paisId,
+                $idUsuario
+            );
+        }
+
+        $stmt->execute();
+        $stmt->close();
+        return ['ok' => true, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error actualizando usuario en BD: ' . $e->getMessage());
+        return ['ok' => false, 'error' => 'No se pudieron actualizar los datos en la base de datos.'];
+    }
+}
+
+/**
+ * Actualiza el estilo visual preferido de un usuario en la tabla Usuarios.
+ *
+ * @param int $idUsuario
+ * @param int $idEstilo
+ * @return array ['ok' => bool, 'estilo' => array|null, 'error' => string|null]
+ */
+function actualizarEstiloUsuarioBD($idUsuario, $idEstilo)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'estilo' => null, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $idUsuario = (int)$idUsuario;
+    $idEstilo  = (int)$idEstilo;
+
+    try {
+        $stmtCheck = $db->prepare("SELECT IdEstilo, Nombre, Descripcion, Fichero FROM Estilos WHERE IdEstilo = ? LIMIT 1");
+        $stmtCheck->bind_param('i', $idEstilo);
+        $stmtCheck->execute();
+        $resCheck = $stmtCheck->get_result();
+        $estilo = $resCheck ? $resCheck->fetch_assoc() : null;
+        $stmtCheck->close();
+
+        if (!$estilo) {
+            return ['ok' => false, 'estilo' => null, 'error' => 'El estilo seleccionado no existe en el sistema.'];
+        }
+
+        $stmt = $db->prepare("UPDATE Usuarios SET Estilo = ? WHERE IdUsuario = ?");
+        $stmt->bind_param('ii', $idEstilo, $idUsuario);
+        $stmt->execute();
+        $stmt->close();
+
+        return ['ok' => true, 'estilo' => $estilo, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error actualizando estilo del usuario: ' . $e->getMessage());
+        return ['ok' => false, 'estilo' => null, 'error' => 'Error al guardar el estilo en la base de datos.'];
+    }
+}
+
+/**
+ * Obtiene el resumen de anuncios y conteo de fotografías de un usuario (para "Darme de baja").
+ *
+ * @param int $idUsuario
+ * @return array ['anuncios' => array, 'totalAnuncios' => int, 'totalFotos' => int]
+ */
+function obtenerResumenBajaUsuarioBD($idUsuario)
+{
+    $resumen = ['anuncios' => [], 'totalAnuncios' => 0, 'totalFotos' => 0];
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return $resumen;
+    }
+
+    $idUsuario = (int)$idUsuario;
+    try {
+        $stmt = $db->prepare("
+            SELECT a.IdAnuncio, a.Titulo, a.Ciudad, a.Precio, COUNT(f.IdFoto) AS NumFotos
+            FROM Anuncios a
+            LEFT JOIN Fotos f ON f.Anuncio = a.IdAnuncio
+            WHERE a.Usuario = ?
+            GROUP BY a.IdAnuncio, a.Titulo, a.Ciudad, a.Precio
+            ORDER BY a.FRegistro DESC
+        ");
+        $stmt->bind_param('i', $idUsuario);
+        $stmt->execute();
+        $filas = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+
+        $totalFotos = 0;
+        foreach ($filas as $f) {
+            $totalFotos += (int)$f['NumFotos'];
+        }
+
+        return [
+            'anuncios'      => $filas,
+            'totalAnuncios' => count($filas),
+            'totalFotos'    => $totalFotos,
+        ];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error obteniendo resumen de baja: ' . $e->getMessage());
+        return $resumen;
+    }
+}
+
+/**
+ * Elimina un usuario de la base de datos (las claves ajenas ON DELETE CASCADE borran
+ * sus anuncios, fotos, solicitudes y mensajes asociados).
+ *
+ * @param int $idUsuario
+ * @return array ['ok' => bool, 'error' => string|null]
+ */
+function eliminarUsuarioBD($idUsuario)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $idUsuario = (int)$idUsuario;
+    try {
+        $stmt = $db->prepare("DELETE FROM Usuarios WHERE IdUsuario = ?");
+        $stmt->bind_param('i', $idUsuario);
+        $stmt->execute();
+        $afectadas = $stmt->affected_rows;
+        $stmt->close();
+
+        if ($afectadas <= 0) {
+            return ['ok' => false, 'error' => 'No se encontró la cuenta del usuario en la base de datos.'];
+        }
+        return ['ok' => true, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error eliminando usuario de BD: ' . $e->getMessage());
+        return ['ok' => false, 'error' => 'Error al eliminar la cuenta de la base de datos.'];
+    }
+}
+
+/**
+ * Inserta un nuevo anuncio en la tabla Anuncios.
+ *
+ * @param int   $idUsuario
+ * @param array $datos Datos validados por validarDatosAnuncioServidor()
+ * @return array ['ok' => bool, 'id' => int|null, 'error' => string|null]
+ */
+function insertarAnuncioBD($idUsuario, array $datos)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $idUsuario = (int)$idUsuario;
+    try {
+        // La tabla Anuncios exige Alternativo NOT NULL con CHAR_LENGTH >= 10 (chk_anuncios_alternativo)
+        $alternativo = 'Anuncio inmobiliario: ' . $datos['titulo'];
+        if (mb_strlen($alternativo, 'UTF-8') > 255) {
+            $alternativo = mb_substr($alternativo, 0, 255, 'UTF-8');
+        }
+        $fPrincipal = null;
+
+        $stmt = $db->prepare("
+            INSERT INTO Anuncios
+                (TAnuncio, TVivienda, FPrincipal, Alternativo, Titulo, Precio, Texto, Ciudad, Pais,
+                 Superficie, NHabitaciones, NBanyos, Planta, Anyo, Usuario)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+        $stmt->bind_param(
+            'iisssdssidiiiii',
+            $datos['tipoAnuncio_id'],
+            $datos['tipoVivienda_id'],
+            $fPrincipal,
+            $alternativo,
+            $datos['titulo'],
+            $datos['precio'],
+            $datos['descripcion'],
+            $datos['ciudad'],
+            $datos['pais_id'],
+            $datos['superficie'],
+            $datos['habitaciones'],
+            $datos['banos'],
+            $datos['planta'],
+            $datos['anyo'],
+            $idUsuario
+        );
+        $stmt->execute();
+        $nuevoId = (int)$db->insert_id;
+        $stmt->close();
+
+        return ['ok' => true, 'id' => $nuevoId, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error insertando anuncio en BD: ' . $e->getMessage());
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo insertar el anuncio en la base de datos.'];
+    }
+}
+
+/**
+ * Actualiza un anuncio existente verificando que pertenezca al usuario indicado.
+ *
+ * @param int   $idAnuncio
+ * @param int   $idUsuario
+ * @param array $datos
+ * @return array ['ok' => bool, 'error' => string|null]
+ */
+function actualizarAnuncioBD($idAnuncio, $idUsuario, array $datos)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $idAnuncio = (int)$idAnuncio;
+    $idUsuario = (int)$idUsuario;
+
+    try {
+        $stmt = $db->prepare("
+            UPDATE Anuncios
+            SET TAnuncio = ?, TVivienda = ?, Titulo = ?, Precio = ?, Texto = ?, Ciudad = ?, Pais = ?,
+                Superficie = ?, NHabitaciones = ?, NBanyos = ?, Planta = ?, Anyo = ?
+            WHERE IdAnuncio = ? AND Usuario = ?
+        ");
+        $stmt->bind_param(
+            'iisdssidiiiiii',
+            $datos['tipoAnuncio_id'],
+            $datos['tipoVivienda_id'],
+            $datos['titulo'],
+            $datos['precio'],
+            $datos['descripcion'],
+            $datos['ciudad'],
+            $datos['pais_id'],
+            $datos['superficie'],
+            $datos['habitaciones'],
+            $datos['banos'],
+            $datos['planta'],
+            $datos['anyo'],
+            $idAnuncio,
+            $idUsuario
+        );
+        $stmt->execute();
+        $stmt->close();
+
+        return ['ok' => true, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error actualizando anuncio en BD: ' . $e->getMessage());
+        return ['ok' => false, 'error' => 'No se pudo modificar el anuncio en la base de datos.'];
+    }
+}
+
+/**
+ * Elimina un anuncio verificando su pertenencia al usuario.
+ *
+ * @param int $idAnuncio
+ * @param int $idUsuario
+ * @return array ['ok' => bool, 'error' => string|null]
+ */
+function eliminarAnuncioBD($idAnuncio, $idUsuario)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $idAnuncio = (int)$idAnuncio;
+    $idUsuario = (int)$idUsuario;
+
+    try {
+        $stmt = $db->prepare("DELETE FROM Anuncios WHERE IdAnuncio = ? AND Usuario = ?");
+        $stmt->bind_param('ii', $idAnuncio, $idUsuario);
+        $stmt->execute();
+        $afectadas = $stmt->affected_rows;
+        $stmt->close();
+
+        if ($afectadas <= 0) {
+            return ['ok' => false, 'error' => 'No se encontró el anuncio o no tienes permiso para eliminarlo.'];
+        }
+        return ['ok' => true, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error eliminando anuncio en BD: ' . $e->getMessage());
+        return ['ok' => false, 'error' => 'Error al eliminar el anuncio de la base de datos.'];
+    }
+}
+
+/**
+ * Inserta una nueva fotografía asociada a un anuncio del usuario.
+ * Si el anuncio no tenía foto principal asignada, la actualiza también.
+ *
+ * @param int   $idUsuario
+ * @param array $datos ['anuncio_id', 'titulo', 'alt', 'foto']
+ * @return array ['ok' => bool, 'id' => int|null, 'error' => string|null]
+ */
+function insertarFotoBD($idUsuario, array $datos)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $idUsuario = (int)$idUsuario;
+    $idAnuncio = (int)$datos['anuncio_id'];
+
+    try {
+        // Verificar que el anuncio existe y pertenece al usuario
+        $stmtCheck = $db->prepare("SELECT IdAnuncio, FPrincipal FROM Anuncios WHERE IdAnuncio = ? AND Usuario = ? LIMIT 1");
+        $stmtCheck->bind_param('ii', $idAnuncio, $idUsuario);
+        $stmtCheck->execute();
+        $anuncioRow = $stmtCheck->get_result()->fetch_assoc();
+        $stmtCheck->close();
+
+        if (!$anuncioRow) {
+            return ['ok' => false, 'id' => null, 'error' => 'El anuncio seleccionado no existe o no te pertenece.'];
+        }
+
+        $stmt = $db->prepare("INSERT INTO Fotos (Titulo, Foto, Alternativo, Anuncio) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param('sssi', $datos['titulo'], $datos['foto'], $datos['alt'], $idAnuncio);
+        $stmt->execute();
+        $nuevoId = (int)$db->insert_id;
+        $stmt->close();
+
+        // Si el anuncio aún no tiene foto principal, asignar esta primera foto como principal
+        if (empty($anuncioRow['FPrincipal'])) {
+            $stmtUpd = $db->prepare("UPDATE Anuncios SET FPrincipal = ?, Alternativo = ? WHERE IdAnuncio = ?");
+            $stmtUpd->bind_param('ssi', $datos['foto'], $datos['alt'], $idAnuncio);
+            $stmtUpd->execute();
+            $stmtUpd->close();
+        }
+
+        return ['ok' => true, 'id' => $nuevoId, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error insertando foto en BD: ' . $e->getMessage());
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo guardar la fotografía en la base de datos.'];
+    }
+}
+
+/**
+ * Obtiene los datos de una foto y su anuncio propietario para confirmar borrado.
+ *
+ * @param int $idFoto
+ * @param int $idUsuario
+ * @return array|null
+ */
+function obtenerFotoPropiaBD($idFoto, $idUsuario)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return null;
+    }
+
+    $idFoto = (int)$idFoto;
+    $idUsuario = (int)$idUsuario;
+
+    try {
+        $stmt = $db->prepare("
+            SELECT f.IdFoto, f.Titulo, f.Foto, f.Alternativo, f.Anuncio AS IdAnuncio,
+                   a.Titulo AS AnuncioTitulo, a.Usuario AS IdPropietario
+            FROM Fotos f
+            JOIN Anuncios a ON f.Anuncio = a.IdAnuncio
+            WHERE f.IdFoto = ? AND a.Usuario = ?
+            LIMIT 1
+        ");
+        $stmt->bind_param('ii', $idFoto, $idUsuario);
+        $stmt->execute();
+        $fila = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $fila ?: null;
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error obteniendo foto propia: ' . $e->getMessage());
+        return null;
+    }
+}
+
+/**
+ * Elimina una fotografía de la base de datos (sin borrar el archivo físico en Práctica 10).
+ *
+ * @param int $idFoto
+ * @param int $idUsuario
+ * @return array ['ok' => bool, 'idAnuncio' => int|null, 'error' => string|null]
+ */
+function eliminarFotoBD($idFoto, $idUsuario)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'idAnuncio' => null, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $foto = obtenerFotoPropiaBD($idFoto, $idUsuario);
+    if (!$foto) {
+        return ['ok' => false, 'idAnuncio' => null, 'error' => 'La fotografía no existe o no tienes permiso para eliminarla.'];
+    }
+
+    try {
+        $idFotoInt = (int)$idFoto;
+        $stmt = $db->prepare("DELETE FROM Fotos WHERE IdFoto = ?");
+        $stmt->bind_param('i', $idFotoInt);
+        $stmt->execute();
+        $stmt->close();
+
+        return ['ok' => true, 'idAnuncio' => (int)$foto['IdAnuncio'], 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error eliminando foto en BD: ' . $e->getMessage());
+        return ['ok' => false, 'idAnuncio' => null, 'error' => 'Error al eliminar la fotografía de la base de datos.'];
+    }
+}
+
+/**
+ * Cuenta el número real de fotografías asociadas a un anuncio en la tabla Fotos.
+ *
+ * @param int $idAnuncio
+ * @return int
+ */
+function contarFotosAnuncioBD($idAnuncio)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return 0;
+    }
+
+    $idAnuncio = (int)$idAnuncio;
+    try {
+        $stmt = $db->prepare("SELECT COUNT(*) AS Total FROM Fotos WHERE Anuncio = ?");
+        $stmt->bind_param('i', $idAnuncio);
+        $stmt->execute();
+        $fila = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $fila ? (int)$fila['Total'] : 0;
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error contando fotos del anuncio: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+/**
+ * Inserta una solicitud de folleto impreso en la tabla Solicitudes.
+ *
+ * @param array $datos
+ * @return array ['ok' => bool, 'id' => int|null, 'error' => string|null]
+ */
+function insertarSolicitudFolletoBD(array $datos)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    try {
+        $texto    = ($datos['texto'] !== '') ? $datos['texto'] : null;
+        $telefono = ($datos['telefono'] !== '') ? $datos['telefono'] : null;
+        $fecha    = ($datos['fecha'] !== '') ? $datos['fecha'] : null;
+
+        $stmt = $db->prepare("
+            INSERT INTO Solicitudes
+                (Anuncio, Texto, Nombre, Email, Direccion, Telefono, Color, Copias, Resolucion, Fecha, IColor, IPrecio, Coste)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+        $stmt->bind_param(
+            'issssssiisiid',
+            $datos['anuncio_id'],
+            $texto,
+            $datos['nombre'],
+            $datos['email'],
+            $datos['direccion'],
+            $telefono,
+            $datos['color'],
+            $datos['copias'],
+            $datos['resolucion'],
+            $fecha,
+            $datos['icolor'],
+            $datos['iprecio'],
+            $datos['coste']
+        );
+        $stmt->execute();
+        $nuevoId = (int)$db->insert_id;
+        $stmt->close();
+
+        return ['ok' => true, 'id' => $nuevoId, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error insertando solicitud de folleto en BD: ' . $e->getMessage());
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo registrar la solicitud de folleto en la base de datos.'];
+    }
+}
+
+/**
+ * Inserta un mensaje en la tabla Mensajes entre el usuario autenticado y el propietario del anuncio.
+ *
+ * @param int    $idAnuncio
+ * @param int    $idTMensaje
+ * @param string $texto
+ * @param int    $idUsuOrigen
+ * @return array ['ok' => bool, 'id' => int|null, 'error' => string|null]
+ */
+function insertarMensajeBD($idAnuncio, $idTMensaje, $texto, $idUsuOrigen)
+{
+    $db = obtenerConexionBD();
+    if (!$db) {
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo conectar con la base de datos.'];
+    }
+
+    $idAnuncio   = (int)$idAnuncio;
+    $idTMensaje  = (int)$idTMensaje;
+    $idUsuOrigen = (int)$idUsuOrigen;
+
+    try {
+        // Obtener el propietario del anuncio como destinatario real
+        $stmtAd = $db->prepare("SELECT Usuario FROM Anuncios WHERE IdAnuncio = ? LIMIT 1");
+        $stmtAd->bind_param('i', $idAnuncio);
+        $stmtAd->execute();
+        $adRow = $stmtAd->get_result()->fetch_assoc();
+        $stmtAd->close();
+
+        if (!$adRow) {
+            return ['ok' => false, 'id' => null, 'error' => 'El anuncio seleccionado no existe en la base de datos.'];
+        }
+
+        $idUsuDestino = (int)$adRow['Usuario'];
+
+        $stmt = $db->prepare("
+            INSERT INTO Mensajes (TMensaje, Texto, Anuncio, UsuOrigen, UsuDestino)
+            VALUES (?, ?, ?, ?, ?)
+        ");
+        $stmt->bind_param('isiii', $idTMensaje, $texto, $idAnuncio, $idUsuOrigen, $idUsuDestino);
+        $stmt->execute();
+        $nuevoId = (int)$db->insert_id;
+        $stmt->close();
+
+        return ['ok' => true, 'id' => $nuevoId, 'error' => null];
+    } catch (mysqli_sql_exception $e) {
+        error_log('Error insertando mensaje en BD: ' . $e->getMessage());
+        return ['ok' => false, 'id' => null, 'error' => 'No se pudo guardar el mensaje en la base de datos.'];
+    }
+}
+

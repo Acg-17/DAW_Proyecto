@@ -56,6 +56,12 @@ $urlGaleria = !empty($esVistaPrivada) ? 'verFotosPrivado.php?id=' . (int)$id : '
 
     <div class="acciones-detalle" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
         <?php if (!empty($esVistaPrivada)): ?>
+            <a href="modificarAnuncio.php?id=<?= (int)$id; ?>" class="conBorde">
+                <i class="fa-solid fa-pen-to-square" role="img" aria-label="Modificar"></i> Modificar anuncio
+            </a>
+            <a href="eliminarAnuncio.php?id=<?= (int)$id; ?>" class="conBorde">
+                <i class="fa-solid fa-trash" role="img" aria-label="Eliminar"></i> Eliminar anuncio
+            </a>
             <a href="anadirFoto.php?id=<?= (int)$id; ?>" class="conBorde">
                 <i class="fa-solid fa-camera" role="img" aria-label="Añadir foto"></i> Añadir foto a este anuncio
             </a>

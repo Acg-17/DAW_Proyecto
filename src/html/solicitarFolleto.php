@@ -137,10 +137,10 @@ require_once(__DIR__ . '/../php/inicio.php');
                     <legend>Información personal</legend>
 
                     <label for="nombre">Nombre completo: *</label>
-                    <input type="text" id="nombre" name="nombre" maxlength="200" placeholder="Tu nombre y apellidos">
+                    <input type="text" id="nombre" name="nombre" placeholder="Tu nombre y apellidos">
 
                     <label for="email">&#9993; Correo electrónico: *</label>
-                    <input type="email" id="email" name="email" maxlength="200" placeholder="correo@ejemplo.com">
+                    <input type="text" id="email" name="email" placeholder="correo@ejemplo.com">
 
                     <fieldset>
                         <legend>Dirección de entrega</legend>
@@ -185,13 +185,13 @@ require_once(__DIR__ . '/../php/inicio.php');
                     <legend>Configuración del folleto</legend>
 
                     <label for="textoAdicional">Texto adicional (opcional, máx. 4000 caracteres):</label>
-                    <textarea id="textoAdicional" name="textoAdicional" maxlength="4000" placeholder="Información adicional a la que ya incluye el anuncio..."></textarea>
+                    <textarea id="textoAdicional" name="textoAdicional" placeholder="Información adicional a la que ya incluye el anuncio..."></textarea>
 
                     <label for="col">Color de la portada: *</label>
                     <input type="color" id="col" name="col" value="#000000">
 
                     <label for="copias">Número de copias (1 - 99): *</label>
-                    <input type="number" id="copias" name="copias" min="1" max="99" value="1">
+                    <input type="text" id="copias" name="copias" value="1">
 
                     <label for="res">Resolución de impresión: *</label>
                     <input type="range" id="res" name="res" min="150" max="900" step="150" value="300" list="valoresRes">

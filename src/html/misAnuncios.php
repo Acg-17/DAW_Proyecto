@@ -54,8 +54,10 @@ require_once(__DIR__ . '/../php/inicio.php');
                                 <td><strong><?= number_format((float)$ad['Precio'], 2, ',', '.'); ?> €</strong></td>
                                 <td>
                                     <a href="verAnuncio.php?id=<?= $idAd; ?>" class="conBorde" style="display: inline-block; margin-bottom: 0.35rem;"><i class="fa-solid fa-eye" role="img" aria-label="Ver"></i> Ver detalle</a>
+                                    <a href="modificarAnuncio.php?id=<?= $idAd; ?>" class="conBorde" style="display: inline-block; margin-bottom: 0.35rem;"><i class="fa-solid fa-pen-to-square" role="img" aria-label="Modificar"></i> Modificar</a>
                                     <a href="anadirFoto.php?id=<?= $idAd; ?>" class="conBorde" style="display: inline-block; margin-bottom: 0.35rem;"><i class="fa-solid fa-camera" role="img" aria-label="Foto"></i> Añadir foto</a>
-                                    <a href="mensajesAnuncio.php?id=<?= $idAd; ?>" class="conBorde" style="display: inline-block;"><i class="fa-solid fa-envelope" role="img" aria-label="Mensajes"></i> Mensajes</a>
+                                    <a href="mensajesAnuncio.php?id=<?= $idAd; ?>" class="conBorde" style="display: inline-block; margin-bottom: 0.35rem;"><i class="fa-solid fa-envelope" role="img" aria-label="Mensajes"></i> Mensajes</a>
+                                    <a href="eliminarAnuncio.php?id=<?= $idAd; ?>" class="conBorde" style="display: inline-block;"><i class="fa-solid fa-trash" role="img" aria-label="Eliminar"></i> Eliminar</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

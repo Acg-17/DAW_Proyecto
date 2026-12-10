@@ -49,6 +49,13 @@
                         <img src="<?= $rutaFoto; ?>" alt="<?= $altFoto; ?>" style="width: 100%; height: 210px; object-fit: cover; border-radius: var(--radio-borde-sm);" loading="lazy">
                         <h4 style="margin: 0.75rem 0 0.25rem 0; font-size: 1.05rem;"><?= $tituloFoto; ?></h4>
                         <p style="font-size: 0.85rem; color: var(--color-texto-suave); margin: 0;"><?= $altFoto; ?></p>
+                        <?php if (!empty($esVistaPrivada) && !empty($foto['IdFoto'])): ?>
+                            <p style="margin-top: 0.75rem; margin-bottom: 0;">
+                                <a href="eliminarFoto.php?id=<?= (int)$foto['IdFoto']; ?>" class="conBorde" style="display: inline-block; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-trash" role="img" aria-label="Eliminar"></i> Eliminar foto
+                                </a>
+                            </p>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>

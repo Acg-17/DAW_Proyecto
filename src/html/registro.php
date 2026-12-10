@@ -30,10 +30,14 @@ require_once(__DIR__ . '/../php/inicio.php');
             <h2><i class="fa-solid fa-user-plus" role="img" aria-label="Registro"></i> Crear una Cuenta en HabitaQ</h2>
             <p>Únete a HabitaQ para publicar anuncios y contactar con propietarios de forma directa. Los campos marcados con asterisco (*) son obligatorios.</p>
 
-            <?php if ($mensajeError !== ''): ?>
+            <?php if (!empty($erroresFlash)): ?>
                 <div class="mensaje-error" role="alert" style="background-color: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 6px; border: 1px solid #f87171; margin-bottom: 1.5rem;">
                     <h3><i class="fa-solid fa-triangle-exclamation" role="img" aria-label="Error"></i> Errores en el formulario de registro:</h3>
-                    <p><?= e($mensajeError); ?></p>
+                    <ul>
+                        <?php foreach ($erroresFlash as $err): ?>
+                            <li><?= e($err); ?></li>
+                        <?php endforeach; ?>
+                    </ul>
                     <small>Por favor, revisa los campos señalados a continuación y vuelve a enviar el formulario.</small>
                 </div>
             <?php endif; ?>
