@@ -52,12 +52,17 @@ if (empty($errores)) {
     if ($adInfo) {
         $anuncioTitulo = $adInfo['Titulo'];
         $destinatario  = $adInfo['NomUsuario'];
+        if ((int)$adInfo['UsuarioId'] === (int)$usuarioOrigenBD['id']) {
+            $errores[] = 'No puedes enviarte un mensaje a ti mismo sobre tu propio anuncio.';
+        }
     }
-    $resIns = insertarMensajeBD((int)$anuncioId, (int)$messageType, $message, (int)$usuarioOrigenBD['id']);
-    if (!$resIns['ok']) {
-        $errores[] = $resIns['error'];
-    } else {
-        $nuevoMensajeId = (int)$resIns['id'];
+    if (empty($errores)) {
+        $resIns = insertarMensajeBD((int)$anuncioId, (int)$messageType, $message, (int)$usuarioOrigenBD['id']);
+        if (!$resIns['ok']) {
+            $errores[] = $resIns['error'];
+        } else {
+            $nuevoMensajeId = (int)$resIns['id'];
+        }
     }
 }
 

@@ -1956,6 +1956,9 @@ function insertarMensajeBD($idAnuncio, $idTMensaje, $texto, $idUsuOrigen)
         }
 
         $idUsuDestino = (int)$adRow['Usuario'];
+        if ($idUsuDestino === $idUsuOrigen) {
+            return ['ok' => false, 'id' => null, 'error' => 'No puedes enviarte un mensaje a ti mismo sobre tu propio anuncio.'];
+        }
 
         $stmt = $db->prepare("
             INSERT INTO Mensajes (TMensaje, Texto, Anuncio, UsuOrigen, UsuDestino)

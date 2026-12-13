@@ -78,9 +78,19 @@ $urlGaleria = !empty($esVistaPrivada) ? 'verFotosPrivado.php?id=' . (int)$id : '
                 <i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Panel de usuario
             </a>
         <?php else: ?>
-            <a href="mensaje.php?id=<?= (int)$id; ?>" class="conBorde">
-                <i class="fa-solid fa-envelope" role="img" aria-label="Mensaje"></i> Contactar con el anunciante
-            </a>
+            <?php
+                $usuarioLogueado = $_SESSION['usuario'] ?? '';
+                $esPropioAnuncio = ($usuarioLogueado !== '' && strcasecmp($usuarioLogueado, (string)($anuncio['NomUsuario'] ?? '')) === 0);
+            ?>
+            <?php if (!$esPropioAnuncio): ?>
+                <a href="mensaje.php?id=<?= (int)$id; ?>" class="conBorde">
+                    <i class="fa-solid fa-envelope" role="img" aria-label="Mensaje"></i> Contactar con el anunciante
+                </a>
+            <?php else: ?>
+                <a href="verAnuncio.php?id=<?= (int)$id; ?>" class="conBorde">
+                    <i class="fa-solid fa-gear" role="img" aria-label="Gestionar"></i> Gestionar mi anuncio
+                </a>
+            <?php endif; ?>
             <a href="resultadoBusqueda.php" class="conBorde">
                 <i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a los resultados
             </a>
