@@ -88,6 +88,7 @@ if ($fechaRecepcion !== '' && !validarFechaYmd($fechaRecepcion)) {
 
 $anuncioId = filter_var($anuncioIdRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $anuncioBD = null;
+$usuarioBD = buscarUsuarioPorLogin($usuarioActual);
 if ($anuncioId === false) {
     $errores[] = 'Debes seleccionar un anuncio válido para generar el folleto.';
     $anuncioId = 0;
@@ -95,6 +96,8 @@ if ($anuncioId === false) {
     $anuncioBD = obtenerDetalleAnuncioBD((int)$anuncioId);
     if (!$anuncioBD) {
         $errores[] = 'El anuncio seleccionado no existe en la base de datos.';
+    } elseif ($usuarioBD && !empty($usuarioBD['id']) && (int)($anuncioBD['UsuarioId'] ?? 0) !== (int)$usuarioBD['id']) {
+        $errores[] = 'Solo puedes solicitar folletos impresos de tus propios anuncios.';
     }
 }
 

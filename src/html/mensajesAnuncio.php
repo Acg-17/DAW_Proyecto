@@ -11,6 +11,15 @@ if ($id <= 0) {
     $id = 1;
 }
 
+if (obtenerConexionBD() !== null) {
+    $detalleCheck = obtenerDetalleAnuncioBD($id);
+    $usuarioBD = buscarUsuarioPorLogin($usuarioActual);
+    if (!$detalleCheck || !$usuarioBD || empty($usuarioBD['id']) || (int)($detalleCheck['UsuarioId'] ?? 0) !== (int)$usuarioBD['id']) {
+        header('Location: misAnuncios.php');
+        exit;
+    }
+}
+
 $anuncio = obtenerMensajesAnuncioBD($id);
 $mensajes = $anuncio['Mensajes'] ?? [];
 $totalMensajes = count($mensajes);

@@ -62,7 +62,7 @@ require_once(__DIR__ . '/../php/inicio.php');
     <main id="contenido-principal">
         <section>
             <h2><i class="fa-solid fa-circle-check" role="img" aria-label="Borrado"></i> Borrado realizado</h2>
-            <p>La cuenta <strong><?= e($usuarioEliminado); ?></strong> y todos los datos asociados (anuncios, fotografías en base de datos, mensajes y solicitudes) han sido eliminados definitivamente.</p>
+            <p>La cuenta <strong><?= e($usuarioEliminado); ?></strong>, todos sus datos asociados en la base de datos y los ficheros de fotografías de perfil y anuncios han sido eliminados definitivamente del servidor.</p>
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
                 <a href="index.php" class="conBorde">

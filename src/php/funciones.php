@@ -1363,7 +1363,7 @@ function insertarUsuarioBD(array $datos)
         $hash = password_hash($datos['password'], PASSWORD_DEFAULT);
         $ciudad = ($datos['ciudad'] !== '') ? $datos['ciudad'] : null;
         $paisId = $datos['pais_id']; // puede ser null
-        $foto = '../img/user.png';
+        $foto = !empty($datos['foto']) ? (string)$datos['foto'] : null;
         $estiloDefecto = 1;
 
         $stmt = $db->prepare("
@@ -1417,8 +1417,29 @@ function actualizarUsuarioBD($idUsuario, array $datos)
         $ciudad = ($datos['ciudad'] !== '') ? $datos['ciudad'] : null;
         $paisId = $datos['pais_id'];
         $sexoId = (int)$datos['sexo_id'];
+        $actualizarFoto = !empty($datos['actualizar_foto']);
+        $fotoNueva = $datos['foto'] ?? null;
 
-        if (!empty($datos['cambiar_pass'])) {
+        if (!empty($datos['cambiar_pass']) && $actualizarFoto) {
+            $hash = password_hash($datos['password'], PASSWORD_DEFAULT);
+            $stmt = $db->prepare("
+                UPDATE Usuarios
+                SET NomUsuario = ?, Clave = ?, Email = ?, Sexo = ?, FNacimiento = ?, Ciudad = ?, Pais = ?, Foto = ?
+                WHERE IdUsuario = ?
+            ");
+            $stmt->bind_param(
+                'sssissisi',
+                $datos['usuario'],
+                $hash,
+                $datos['email'],
+                $sexoId,
+                $datos['nacimiento'],
+                $ciudad,
+                $paisId,
+                $fotoNueva,
+                $idUsuario
+            );
+        } elseif (!empty($datos['cambiar_pass'])) {
             $hash = password_hash($datos['password'], PASSWORD_DEFAULT);
             $stmt = $db->prepare("
                 UPDATE Usuarios
@@ -1434,6 +1455,23 @@ function actualizarUsuarioBD($idUsuario, array $datos)
                 $datos['nacimiento'],
                 $ciudad,
                 $paisId,
+                $idUsuario
+            );
+        } elseif ($actualizarFoto) {
+            $stmt = $db->prepare("
+                UPDATE Usuarios
+                SET NomUsuario = ?, Email = ?, Sexo = ?, FNacimiento = ?, Ciudad = ?, Pais = ?, Foto = ?
+                WHERE IdUsuario = ?
+            ");
+            $stmt->bind_param(
+                'ssissisi',
+                $datos['usuario'],
+                $datos['email'],
+                $sexoId,
+                $datos['nacimiento'],
+                $ciudad,
+                $paisId,
+                $fotoNueva,
                 $idUsuario
             );
         } else {
@@ -1563,8 +1601,50 @@ function eliminarUsuarioBD($idUsuario)
         return ['ok' => false, 'error' => 'No se pudo conectar con la base de datos.'];
     }
 
+    require_once(__DIR__ . '/ficheros.php');
     $idUsuario = (int)$idUsuario;
+
     try {
+        // Recopilar todas las rutas físicas (foto de perfil + fotos de todos sus anuncios) antes del DELETE
+        $rutasABorrar = [];
+
+        $stmtUsr = $db->prepare("SELECT Foto FROM Usuarios WHERE IdUsuario = ? LIMIT 1");
+        $stmtUsr->bind_param('i', $idUsuario);
+        $stmtUsr->execute();
+        $usrRow = $stmtUsr->get_result()->fetch_assoc();
+        $stmtUsr->close();
+        if ($usrRow && !empty($usrRow['Foto'])) {
+            $rutasABorrar[] = $usrRow['Foto'];
+        }
+
+        $stmtAds = $db->prepare("SELECT FPrincipal FROM Anuncios WHERE Usuario = ?");
+        $stmtAds->bind_param('i', $idUsuario);
+        $stmtAds->execute();
+        $resAds = $stmtAds->get_result();
+        while ($rowAd = $resAds->fetch_assoc()) {
+            if (!empty($rowAd['FPrincipal'])) {
+                $rutasABorrar[] = $rowAd['FPrincipal'];
+            }
+        }
+        $stmtAds->close();
+
+        $stmtFotos = $db->prepare("
+            SELECT f.Foto
+            FROM Fotos f
+            JOIN Anuncios a ON f.Anuncio = a.IdAnuncio
+            WHERE a.Usuario = ?
+        ");
+        $stmtFotos->bind_param('i', $idUsuario);
+        $stmtFotos->execute();
+        $resFotos = $stmtFotos->get_result();
+        while ($rowFoto = $resFotos->fetch_assoc()) {
+            if (!empty($rowFoto['Foto'])) {
+                $rutasABorrar[] = $rowFoto['Foto'];
+            }
+        }
+        $stmtFotos->close();
+
+        // Ejecutar borrado en cascada en BD
         $stmt = $db->prepare("DELETE FROM Usuarios WHERE IdUsuario = ?");
         $stmt->bind_param('i', $idUsuario);
         $stmt->execute();
@@ -1574,6 +1654,12 @@ function eliminarUsuarioBD($idUsuario)
         if ($afectadas <= 0) {
             return ['ok' => false, 'error' => 'No se encontró la cuenta del usuario en la base de datos.'];
         }
+
+        // Borrado físico seguro de los ficheros en disco (perfiles y anuncios)
+        foreach (array_unique($rutasABorrar) as $ruta) {
+            borrarFicheroImagenSeguro($ruta);
+        }
+
         return ['ok' => true, 'error' => null];
     } catch (mysqli_sql_exception $e) {
         error_log('Error eliminando usuario de BD: ' . $e->getMessage());
@@ -1705,10 +1791,38 @@ function eliminarAnuncioBD($idAnuncio, $idUsuario)
         return ['ok' => false, 'error' => 'No se pudo conectar con la base de datos.'];
     }
 
+    require_once(__DIR__ . '/ficheros.php');
     $idAnuncio = (int)$idAnuncio;
     $idUsuario = (int)$idUsuario;
 
     try {
+        // Recopilar rutas de todas las fotografías del anuncio antes de eliminarlo
+        $rutasABorrar = [];
+
+        $stmtAd = $db->prepare("SELECT FPrincipal FROM Anuncios WHERE IdAnuncio = ? AND Usuario = ? LIMIT 1");
+        $stmtAd->bind_param('ii', $idAnuncio, $idUsuario);
+        $stmtAd->execute();
+        $adRow = $stmtAd->get_result()->fetch_assoc();
+        $stmtAd->close();
+
+        if (!$adRow) {
+            return ['ok' => false, 'error' => 'No se encontró el anuncio o no tienes permiso para eliminarlo.'];
+        }
+        if (!empty($adRow['FPrincipal'])) {
+            $rutasABorrar[] = $adRow['FPrincipal'];
+        }
+
+        $stmtF = $db->prepare("SELECT Foto FROM Fotos WHERE Anuncio = ?");
+        $stmtF->bind_param('i', $idAnuncio);
+        $stmtF->execute();
+        $resF = $stmtF->get_result();
+        while ($rowF = $resF->fetch_assoc()) {
+            if (!empty($rowF['Foto'])) {
+                $rutasABorrar[] = $rowF['Foto'];
+            }
+        }
+        $stmtF->close();
+
         $stmt = $db->prepare("DELETE FROM Anuncios WHERE IdAnuncio = ? AND Usuario = ?");
         $stmt->bind_param('ii', $idAnuncio, $idUsuario);
         $stmt->execute();
@@ -1718,6 +1832,11 @@ function eliminarAnuncioBD($idAnuncio, $idUsuario)
         if ($afectadas <= 0) {
             return ['ok' => false, 'error' => 'No se encontró el anuncio o no tienes permiso para eliminarlo.'];
         }
+
+        foreach (array_unique($rutasABorrar) as $ruta) {
+            borrarFicheroImagenSeguro($ruta);
+        }
+
         return ['ok' => true, 'error' => null];
     } catch (mysqli_sql_exception $e) {
         error_log('Error eliminando anuncio en BD: ' . $e->getMessage());
@@ -1827,6 +1946,7 @@ function eliminarFotoBD($idFoto, $idUsuario)
         return ['ok' => false, 'idAnuncio' => null, 'error' => 'No se pudo conectar con la base de datos.'];
     }
 
+    require_once(__DIR__ . '/ficheros.php');
     $foto = obtenerFotoPropiaBD($idFoto, $idUsuario);
     if (!$foto) {
         return ['ok' => false, 'idAnuncio' => null, 'error' => 'La fotografía no existe o no tienes permiso para eliminarla.'];
@@ -1834,12 +1954,43 @@ function eliminarFotoBD($idFoto, $idUsuario)
 
     try {
         $idFotoInt = (int)$idFoto;
+        $idAnuncio = (int)$foto['IdAnuncio'];
+        $rutaBorrada = (string)($foto['Foto'] ?? '');
+
         $stmt = $db->prepare("DELETE FROM Fotos WHERE IdFoto = ?");
         $stmt->bind_param('i', $idFotoInt);
         $stmt->execute();
         $stmt->close();
 
-        return ['ok' => true, 'idAnuncio' => (int)$foto['IdAnuncio'], 'error' => null];
+        // Si esta foto era la FPrincipal del anuncio, reasignar a otra foto restante o NULL
+        $stmtChk = $db->prepare("SELECT FPrincipal FROM Anuncios WHERE IdAnuncio = ? LIMIT 1");
+        $stmtChk->bind_param('i', $idAnuncio);
+        $stmtChk->execute();
+        $adRow = $stmtChk->get_result()->fetch_assoc();
+        $stmtChk->close();
+
+        if ($adRow && $adRow['FPrincipal'] === $rutaBorrada) {
+            $stmtSig = $db->prepare("SELECT Foto, Alternativo FROM Fotos WHERE Anuncio = ? ORDER BY IdFoto ASC LIMIT 1");
+            $stmtSig->bind_param('i', $idAnuncio);
+            $stmtSig->execute();
+            $sigFoto = $stmtSig->get_result()->fetch_assoc();
+            $stmtSig->close();
+
+            if ($sigFoto) {
+                $stmtUpd = $db->prepare("UPDATE Anuncios SET FPrincipal = ?, Alternativo = ? WHERE IdAnuncio = ?");
+                $stmtUpd->bind_param('ssi', $sigFoto['Foto'], $sigFoto['Alternativo'], $idAnuncio);
+            } else {
+                $stmtUpd = $db->prepare("UPDATE Anuncios SET FPrincipal = NULL WHERE IdAnuncio = ?");
+                $stmtUpd->bind_param('i', $idAnuncio);
+            }
+            $stmtUpd->execute();
+            $stmtUpd->close();
+        }
+
+        // Borrado físico seguro del fichero en disco
+        borrarFicheroImagenSeguro($rutaBorrada);
+
+        return ['ok' => true, 'idAnuncio' => $idAnuncio, 'error' => null];
     } catch (mysqli_sql_exception $e) {
         error_log('Error eliminando foto en BD: ' . $e->getMessage());
         return ['ok' => false, 'idAnuncio' => null, 'error' => 'Error al eliminar la fotografía de la base de datos.'];

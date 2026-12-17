@@ -13,6 +13,15 @@ if ($id <= 0) {
 
 $anuncio = obtenerFotosAnuncioBD($id);
 
+if (obtenerConexionBD() !== null) {
+    $detalleCheck = obtenerDetalleAnuncioBD($id);
+    $usuarioBD = buscarUsuarioPorLogin($usuarioActual);
+    if (!$detalleCheck || !$usuarioBD || empty($usuarioBD['id']) || (int)($detalleCheck['UsuarioId'] ?? 0) !== (int)$usuarioBD['id']) {
+        header('Location: misAnuncios.php');
+        exit;
+    }
+}
+
 if (!$anuncio) {
     $datos = obtenerDatosAnuncio($id);
     $anuncio = [

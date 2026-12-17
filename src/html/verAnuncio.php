@@ -12,6 +12,17 @@ if ($id <= 0) {
 
 $anuncio = obtenerDetalleAnuncioBD($id);
 
+if ($anuncio !== null) {
+    $usuarioBD = buscarUsuarioPorLogin($usuarioActual);
+    if ($usuarioBD && !empty($usuarioBD['id']) && (int)($anuncio['UsuarioId'] ?? 0) !== (int)$usuarioBD['id']) {
+        header('Location: misAnuncios.php');
+        exit;
+    }
+} elseif (obtenerConexionBD() !== null) {
+    header('Location: misAnuncios.php');
+    exit;
+}
+
 if (!$anuncio) {
     $anuncios = require(__DIR__ . '/../php/datos_anuncios.php');
     $clave = ($id % 2 === 0) ? 'par' : 'impar';

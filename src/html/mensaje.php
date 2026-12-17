@@ -10,9 +10,20 @@ if ($id <= 0) {
     $id = 1;
 }
 
-$anuncio = obtenerDatosAnuncio($id);
+$anuncioBD = obtenerDetalleAnuncioBD($id);
+if ($anuncioBD !== null) {
+    $anuncio = [
+        'titulo'        => $anuncioBD['Titulo'],
+        'ciudad'        => $anuncioBD['Ciudad'],
+        'usuario'       => $anuncioBD['NomUsuario'],
+        'usuario_login' => $anuncioBD['NomUsuario'],
+    ];
+} else {
+    $anuncio = obtenerDatosAnuncio($id);
+}
 $tiposMensajesBD = obtenerTiposMensajesBD();
-$esPropioAnuncio = (strcasecmp($usuarioActual, (string)($anuncio['usuario'] ?? '')) === 0);
+$propietarioLogin = (string)($anuncio['usuario_login'] ?? ($anuncio['usuario'] ?? ''));
+$esPropioAnuncio = ($propietarioLogin !== '' && strcasecmp($usuarioActual, $propietarioLogin) === 0);
 
 $title = 'Contactar con el Anunciante';
 $esRegistrado = true;

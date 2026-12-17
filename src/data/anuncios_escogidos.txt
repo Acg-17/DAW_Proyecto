@@ -1,0 +1,32 @@
+# Fichero de anuncios escogidos por expertos de HabitaQ (Formato propio, NO CSV ni JSON)
+# Cada bloque se delimita con [ANUNCIO] ... [/ANUNCIO] y campos CLAVE => VALOR.
+
+[ANUNCIO]
+ID => 1
+EXPERTO => Juan López
+COMENTARIO => No se puede encontrar nada mejor por ese precio: jardín privado amplio y excelente distribución en zona residencial tranquila.
+[/ANUNCIO]
+
+[ANUNCIO]
+ID => 2
+EXPERTO => María Fernández
+COMENTARIO => Ubicación privilegiada junto al mar con piscina privada y acabados de primera calidad; una oportunidad única en la costa.
+[/ANUNCIO]
+
+[ANUNCIO]
+ID => 4
+EXPERTO => Pedro Pérez
+COMENTARIO => Obra nueva en pleno centro con terraza privada de 40 m² y calificación energética A; nos lo quitan de las manos.
+[/ANUNCIO]
+
+[ANUNCIO]
+ID => 5
+EXPERTO => Elena Martínez
+COMENTARIO => Dúplex reformado con doble altura y luz natural todo el día, ideal para quienes buscan diseño contemporáneo en ciudad.
+[/ANUNCIO]
+
+[ANUNCIO]
+ID => 9
+EXPERTO => Carlos Navarro
+COMENTARIO => Vivienda sostenible de nueva construcción con patio ajardinado y garaje privado en un barrio muy demandado.
+[/ANUNCIO]

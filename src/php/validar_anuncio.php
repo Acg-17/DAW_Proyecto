@@ -188,9 +188,9 @@ function validarDatosAnuncioServidor(array $entrada)
 }
 
 /**
- * Valida los datos de una fotografía añadida a un anuncio (Práctica 10).
- * Comprueba título obligatorio, texto alternativo obligatorio (>= 10 caracteres y sin
- * prefijos redundantes como "foto", "imagen", "texto", etc.) y ruta de fichero.
+ * Valida los metadatos de una fotografía añadida a un anuncio (Práctica 10 + Práctica 11).
+ * Comprueba anuncio válido, título obligatorio, texto alternativo obligatorio (>= 10 caracteres
+ * y sin prefijos redundantes como "foto", "imagen", "texto", etc.) y presencia del fichero subido.
  *
  * @param array $entrada
  * @param array $archivos ($_FILES)
@@ -203,7 +203,6 @@ function validarDatosFotoServidor(array $entrada, array $archivos = [])
     $anuncioId  = filter_var($entrada['anuncio'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $tituloFoto = isset($entrada['tituloFoto']) ? trim((string)$entrada['tituloFoto']) : '';
     $textoAlt   = isset($entrada['textoAlt']) ? trim((string)$entrada['textoAlt']) : '';
-    $rutaManual = isset($entrada['fotoRuta']) ? trim((string)$entrada['fotoRuta']) : '';
 
     if ($anuncioId === false) {
         $errores[] = 'Debes seleccionar un anuncio válido al que asociar la fotografía.';
@@ -230,29 +229,9 @@ function validarDatosFotoServidor(array $entrada, array $archivos = [])
         }
     }
 
-    // Determinar nombre del fichero (en Práctica 10 el fichero se sube a mano al servidor; no se mueve $_FILES)
-    $nombreArchivo = '';
-    if ($rutaManual !== '') {
-        $nombreArchivo = $rutaManual;
-    } elseif (!empty($archivos['foto']['name'])) {
-        $nombreArchivo = basename((string)$archivos['foto']['name']);
-    }
-
-    if ($nombreArchivo === '') {
-        $errores[] = 'Debes indicar el nombre del fichero de la fotografía o seleccionarlo.';
-    } else {
-        // Evitar directory traversal y normalizar a ../img/<archivo> si solo se indicó el nombre
-        $nombreArchivo = str_replace('\\', '/', $nombreArchivo);
-        if (strpos($nombreArchivo, '../img/') === 0) {
-            $soloBase = basename($nombreArchivo);
-            $rutaFinal = '../img/' . $soloBase;
-        } else {
-            $soloBase = basename($nombreArchivo);
-            $rutaFinal = '../img/' . $soloBase;
-        }
-        if (!preg_match('/^[a-zA-Z0-9._-]+\.(png|jpe?g|gif|webp)$/i', $soloBase)) {
-            $errores[] = 'El fichero de imagen debe tener un nombre válido y extensión .png, .jpg, .jpeg, .gif o .webp.';
-        }
+    // Comprobar que se ha enviado un fichero en $_FILES['foto']
+    if (!isset($archivos['foto']) || (int)($archivos['foto']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        $errores[] = 'Debes seleccionar un archivo de imagen válido para subir al servidor.';
     }
 
     return [
@@ -260,7 +239,7 @@ function validarDatosFotoServidor(array $entrada, array $archivos = [])
             'anuncio_id' => $anuncioId !== false ? (int)$anuncioId : 0,
             'titulo'     => $tituloFoto,
             'alt'        => $textoAlt,
-            'foto'       => $rutaFinal ?? '',
+            'foto'       => '',
         ],
         'errores' => $errores,
     ];

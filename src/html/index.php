@@ -77,6 +77,8 @@ require_once(__DIR__ . '/../php/inicio.php');
         </aside>
 
         <section>
+            <?php require(__DIR__ . '/../php/bloque_destacados.php'); ?>
+
             <h2>Últimos anuncios</h2>
             <p>Descubre las novedades más destacadas publicadas recientemente en HabitaQ.</p>
 

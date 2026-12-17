@@ -15,7 +15,7 @@ $urlGaleria = !empty($esVistaPrivada) ? 'verFotosPrivado.php?id=' . (int)$id : '
         <p>Identificador: <strong>#<?= (int)$id; ?></strong></p>
     </header>
 
-    <img src="<?= e($anuncio['FPrincipal']); ?>" alt="<?= e($anuncio['Alternativo'] ?: $anuncio['Titulo']); ?>" width="400">
+    <img src="<?= e(!empty($anuncio['FPrincipal']) ? $anuncio['FPrincipal'] : '../img/casa1.png'); ?>" alt="<?= e($anuncio['Alternativo'] ?: $anuncio['Titulo']); ?>" width="400">
     <h2><?= e($anuncio['Titulo']); ?></h2>
     <h3>Precio: <?= number_format((float)$anuncio['Precio'], 2, ',', '.'); ?> €</h3>
 

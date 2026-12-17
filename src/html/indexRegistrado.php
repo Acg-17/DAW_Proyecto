@@ -25,6 +25,8 @@ require_once(__DIR__ . '/../php/inicio.php');
         </header>
 
         <section>
+            <?php require(__DIR__ . '/../php/bloque_destacados.php'); ?>
+
             <h2>Últimos anuncios publicados</h2>
             <p>Listado actualizado de inmuebles disponibles en HabitaQ.</p>
 

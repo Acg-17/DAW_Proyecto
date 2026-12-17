@@ -30,6 +30,7 @@ $valCiudad     = $datosFlash['ciudad']     ?? ($datosUsuario['ciudad'] ?? '');
 $valPais       = array_key_exists('pais', $datosFlash)
     ? $datosFlash['pais']
     : ($datosUsuario['pais_id'] ?? ($datosUsuario['pais'] ?? ''));
+$valFotoActual = $datosUsuario['foto'] ?? null;
 
 $title = 'Mis Datos - ' . $valUsuario;
 $modoFormulario = 'edicion';

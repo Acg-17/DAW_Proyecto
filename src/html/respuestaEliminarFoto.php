@@ -51,7 +51,7 @@ require_once(__DIR__ . '/../php/inicio.php');
                 </div>
             <?php else: ?>
                 <h2><i class="fa-solid fa-circle-check" role="img" aria-label="Borrado"></i> Borrado realizado</h2>
-                <p>La fotografía <strong>#<?= (int)$idFoto; ?></strong> ha sido eliminada correctamente de la base de datos.</p>
+                <p>La fotografía <strong>#<?= (int)$idFoto; ?></strong> ha sido eliminada correctamente tanto de la base de datos como del servidor.</p>
             <?php endif; ?>
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">

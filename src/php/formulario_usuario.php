@@ -5,12 +5,16 @@
  * - $modoFormulario ('registro' | 'edicion')
  * - $actionFormulario (string)
  * - $valUsuario, $valEmail, $valSexo, $valNacimiento, $valCiudad, $valPais
+ * - $valFotoActual (opcional, string|null en modo edicion)
  * - $paisesBD (array de filas IdPais, NomPais)
  */
+require_once(__DIR__ . '/ficheros.php');
 $esEdicion = ($modoFormulario ?? 'registro') === 'edicion';
 $textoBoton = $esEdicion ? 'Guardar cambios' : 'Completar Registro';
+$fotoActualUrl = obtenerUrlFotoPerfil($valFotoActual ?? null);
+$tieneFotoPropia = !empty($valFotoActual) && ($valFotoActual !== RUTA_ICONO_USUARIO_DEFECTO);
 ?>
-<form id="formRegistro" method="post" action="<?= e($actionFormulario); ?>" novalidate>
+<form id="formRegistro" method="post" action="<?= e($actionFormulario); ?>" enctype="multipart/form-data" novalidate>
     <fieldset>
         <legend>Datos de acceso y personales</legend>
 
@@ -53,8 +57,24 @@ $textoBoton = $esEdicion ? 'Guardar cambios' : 'Completar Registro';
             <?php endforeach; ?>
         </select>
 
-        <label for="foto">Foto de perfil (opcional):</label>
-        <input type="file" id="foto" name="foto" accept="image/*">
+        <?php if ($esEdicion): ?>
+            <div style="margin: 1rem 0; padding: 1rem; border: 1px solid var(--color-borde); border-radius: var(--radio-borde-sm, 6px); background: var(--color-superficie);">
+                <p style="margin-top: 0;"><strong>Fotografía de perfil actual:</strong></p>
+                <img src="<?= e($fotoActualUrl); ?>" alt="Foto de perfil actual" style="width: 96px; height: 96px; object-fit: cover; border-radius: 50%; border: 2px solid var(--color-primario); display: block; margin-bottom: 0.75rem;">
+                <label for="foto">Subir nueva fotografía de perfil (opcional, reemplaza la actual):</label>
+                <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/gif,image/webp">
+
+                <?php if ($tieneFotoPropia): ?>
+                    <label for="eliminarFoto" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="eliminarFoto" name="eliminarFoto" value="1" style="width: auto;">
+                        Eliminar mi fotografía de perfil actual y mostrar el icono por defecto
+                    </label>
+                <?php endif; ?>
+            </div>
+        <?php else: ?>
+            <label for="foto">Foto de perfil (opcional, JPG/PNG/GIF/WEBP máx. 5 MB):</label>
+            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/gif,image/webp">
+        <?php endif; ?>
 
         <?php if ($esEdicion): ?>
             <div style="margin-top: 1rem; padding: 1rem; border: 1px solid var(--color-borde); border-radius: var(--radio-borde-sm, 6px); background: var(--color-fondo);">
