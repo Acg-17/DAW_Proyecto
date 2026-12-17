@@ -18,6 +18,14 @@ $precioMax    = isset($_GET['maxPrice']) ? trim($_GET['maxPrice']) : '';
 $fechaDesde   = isset($_GET['fechaDesde']) ? trim($_GET['fechaDesde']) : '';
 $fechaHasta   = isset($_GET['fechaHasta']) ? trim($_GET['fechaHasta']) : '';
 
+$avisosBusqueda = [];
+if ($precioMin !== '' && $precioMax !== '' && is_numeric($precioMin) && is_numeric($precioMax) && (float)$precioMin > (float)$precioMax) {
+    $avisosBusqueda[] = 'El precio mínimo indicado es superior al precio máximo; revisa el rango de precios.';
+}
+if ($fechaDesde !== '' && $fechaHasta !== '' && validarFechaYmd($fechaDesde) && validarFechaYmd($fechaHasta) && $fechaDesde > $fechaHasta) {
+    $avisosBusqueda[] = 'La fecha inicial es posterior a la fecha final; revisa el rango de fechas.';
+}
+
 // Ejecución de la búsqueda correspondiente contra la Base de Datos
 if ($searchRapida !== '') {
     $resultados = buscarAnunciosRapidaBD($searchRapida);
@@ -75,6 +83,15 @@ require_once(__DIR__ . '/../php/inicio.php');
     <main id="contenido-principal">
         <section style="background-color: var(--color-superficie); border-left: 4px solid var(--color-primario);">
             <h2><i class="fa-solid fa-filter" role="img" aria-label="Filtros"></i> Criterios de búsqueda aplicados</h2>
+            <?php if (!empty($avisosBusqueda)): ?>
+                <div class="mensaje-error" role="alert" style="background-color: #fee2e2; color: #991b1b; padding: 0.85rem 1rem; border-radius: 6px; border: 1px solid #f87171; margin-bottom: 1rem;">
+                    <ul>
+                        <?php foreach ($avisosBusqueda as $av): ?>
+                            <li><?= e($av); ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
             <p>Se muestran los resultados correspondientes a los siguientes criterios seleccionados:</p>
 
             <ul style="line-height: 1.8;">

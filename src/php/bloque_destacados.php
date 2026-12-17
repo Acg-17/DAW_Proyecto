@@ -9,44 +9,50 @@ $anuncioEscogido = obtenerAnuncioEscogidoAleatorio();
 $consejoDelDia   = obtenerConsejoAleatorio();
 ?>
 
-<div class="bloque-destacados-p11" role="region" aria-label="Selección de expertos y consejos" style="margin-bottom: 2rem;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
-        <article style="background: var(--color-fondo); border: 1px solid var(--color-borde); border-left: 4px solid var(--color-primario); border-radius: var(--radio-borde, 8px); padding: 1.25rem;">
-            <h2 style="margin-top: 0;"><i class="fa-solid fa-star" role="img" aria-label="Anuncio escogido"></i> Anuncio escogido</h2>
+<div class="bloque-destacados-p11" role="region" aria-label="Selección de expertos y consejos">
+    <div class="destacados-grid">
+        <div class="destacado-card destacado-anuncio">
+            <div class="destacado-cabecera">
+                <span class="destacado-etiqueta"><i class="fa-solid fa-star" role="img" aria-label="Destacado"></i> Anuncio escogido</span>
+            </div>
             <?php if ($anuncioEscogido !== null): ?>
-                <div style="display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; margin-top: 0.75rem;">
-                    <a href="detalleAdd.php?id=<?= (int)$anuncioEscogido['IdAnuncio']; ?>">
-                        <img src="<?= e($anuncioEscogido['FPrincipal']); ?>" alt="<?= e($anuncioEscogido['Alternativo']); ?>" style="width: 150px; height: 110px; object-fit: cover; border-radius: 6px;">
+                <div class="destacado-cuerpo">
+                    <a href="detalleAdd.php?id=<?= (int)$anuncioEscogido['IdAnuncio']; ?>" class="destacado-thumb-link">
+                        <img src="<?= e($anuncioEscogido['FPrincipal']); ?>" alt="<?= e($anuncioEscogido['Alternativo']); ?>" class="destacado-thumb">
                     </a>
-                    <div style="flex: 1; min-width: 170px;">
-                        <h3 style="margin-top: 0;">
+                    <div class="destacado-info">
+                        <h3 class="destacado-titulo">
                             <a href="detalleAdd.php?id=<?= (int)$anuncioEscogido['IdAnuncio']; ?>"><?= e($anuncioEscogido['Titulo']); ?></a>
                         </h3>
-                        <p style="margin: 0.25rem 0;">
-                            <strong><?= number_format((float)$anuncioEscogido['Precio'], 2, ',', '.'); ?> €</strong> &bull;
-                            <?= e($anuncioEscogido['Ciudad']); ?>, <?= e($anuncioEscogido['NomPais']); ?>
+                        <p class="destacado-meta">
+                            <strong class="destacado-precio"><?= number_format((float)$anuncioEscogido['Precio'], 2, ',', '.'); ?> €</strong>
+                            &bull; <?= e($anuncioEscogido['Ciudad']); ?>, <?= e($anuncioEscogido['NomPais']); ?>
                         </p>
-                        <p style="margin: 0.5rem 0 0 0; font-style: italic;">
-                            <strong><?= e($anuncioEscogido['Experto']); ?></strong> opina: &ldquo;<?= e($anuncioEscogido['Comentario']); ?>&rdquo;
+                        <p class="destacado-opinion">
+                            <strong><?= e($anuncioEscogido['Experto']); ?>:</strong> &ldquo;<?= e($anuncioEscogido['Comentario']); ?>&rdquo;
                         </p>
                     </div>
                 </div>
             <?php else: ?>
-                <p>No existen anuncios escogidos por nuestros expertos disponibles en este momento.</p>
+                <p class="destacado-vacio">No existen anuncios escogidos por nuestros expertos disponibles en este momento.</p>
             <?php endif; ?>
-        </article>
+        </div>
 
-        <article style="background: var(--color-fondo); border: 1px solid var(--color-borde); border-left: 4px solid var(--color-primario); border-radius: var(--radio-borde, 8px); padding: 1.25rem;">
-            <h2 style="margin-top: 0;"><i class="fa-solid fa-lightbulb" role="img" aria-label="Consejo"></i> Consejo de compra/venta</h2>
+        <div class="destacado-card destacado-consejo">
+            <div class="destacado-cabecera">
+                <span class="destacado-etiqueta"><i class="fa-solid fa-lightbulb" role="img" aria-label="Consejo"></i> Consejo de compra/venta</span>
+                <?php if ($consejoDelDia !== null): ?>
+                    <div class="destacado-badges">
+                        <span class="destacado-badge"><?= e($consejoDelDia['categoria']); ?></span>
+                        <span class="destacado-badge destacado-badge-imp">Importancia: <?= e($consejoDelDia['importancia']); ?></span>
+                    </div>
+                <?php endif; ?>
+            </div>
             <?php if ($consejoDelDia !== null): ?>
-                <p style="margin-top: 0.75rem;">
-                    <strong>Categoría:</strong> <?= e($consejoDelDia['categoria']); ?> &bull;
-                    <strong>Importancia:</strong> <?= e($consejoDelDia['importancia']); ?>
-                </p>
-                <p style="margin-top: 0.5rem;"><?= e($consejoDelDia['descripcion']); ?></p>
+                <p class="destacado-texto"><?= e($consejoDelDia['descripcion']); ?></p>
             <?php else: ?>
-                <p>No hay consejos de compra/venta disponibles en este momento.</p>
+                <p class="destacado-vacio">No hay consejos de compra/venta disponibles en este momento.</p>
             <?php endif; ?>
-        </article>
+        </div>
     </div>
 </div>

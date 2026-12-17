@@ -500,14 +500,15 @@ function obtenerConexionBD()
     $bd = $config['Database'] ?? 'pibd';
     $charset = $config['Charset'] ?? 'utf8mb4';
 
-    // Comprobación rápida de puerto en local para responder instantáneamente si MySQL está apagado
-    if ($host === 'localhost' || $host === '127.0.0.1') {
-        $testSocket = @fsockopen('127.0.0.1', 3306, $errno, $errstr, 0.15);
-        if (!$testSocket) {
-            return null;
-        }
-        fclose($testSocket);
+    // Comprobación rápida de puerto para evitar bloqueos largos si el servidor MySQL no es accesible
+    $esLocal = ($host === 'localhost' || $host === '127.0.0.1');
+    $socketHost = $esLocal ? '127.0.0.1' : $host;
+    $socketTimeout = $esLocal ? 0.15 : 1.0;
+    $testSocket = @fsockopen($socketHost, 3306, $errno, $errstr, $socketTimeout);
+    if (!$testSocket) {
+        return null;
     }
+    fclose($testSocket);
 
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -516,8 +517,8 @@ function obtenerConexionBD()
         $mysqli->set_charset($charset);
         return $mysqli;
     } catch (mysqli_sql_exception $e) {
-        // En XAMPP por defecto el usuario es root sin contraseña
-        if ($usuario !== 'root') {
+        // En XAMPP local por defecto el usuario es root sin contraseña
+        if ($esLocal && $usuario !== 'root') {
             try {
                 $mysqli = new mysqli($host, 'root', '', $bd);
                 $mysqli->set_charset($charset);
