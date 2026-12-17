@@ -31,7 +31,7 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
                     <li><a href="indexRegistrado.php"><i class="fa-solid fa-house" role="img" aria-label="Inicio"></i> Inicio</a></li>
                     <li><a href="formBusqueda.php"><i class="fa-solid fa-magnifying-glass" role="img" aria-label="Búsqueda Avanzada"></i> Búsqueda Avanzada</a></li>
                     <li><a href="crearAnuncio.php"><i class="fa-solid fa-circle-plus" role="img" aria-label="Publicar anuncio"></i> Publicar anuncio</a></li>
-                    <li><a href="menuUsuario.php"><i class="fa-solid fa-user" role="img" aria-label="Mi perfil"></i> Mi perfil (<?= e($nombreSesion); ?>)</a></li>
+                    <li><a href="menuUsuario.php"><i class="fa-solid fa-user" role="img" aria-label="Mi perfil"></i> Mi perfil</a></li>
                     <li><a href="logout.php"><i class="fa-solid fa-right-from-bracket" role="img" aria-label="Salir"></i> Salir</a></li>
                 <?php else: ?>
                     <li><a href="index.php"><i class="fa-solid fa-house" role="img" aria-label="Inicio"></i> Inicio</a></li>

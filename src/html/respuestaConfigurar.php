@@ -18,24 +18,36 @@ $idEstilo = filter_input(INPUT_POST, 'estilo', FILTER_VALIDATE_INT, [
 
 $datosUsuario = buscarUsuarioPorLogin($usuarioActual);
 $errores = [];
+$estiloSeleccionado = null;
+$guardadoEnBD = false;
 
 if ($idEstilo === false || $idEstilo === null) {
     $errores[] = 'Debes seleccionar un estilo visual válido.';
 }
 
-if (!$datosUsuario || empty($datosUsuario['id'])) {
-    $errores[] = 'No se pudo identificar tu cuenta en la base de datos.';
-}
-
-$estiloSeleccionado = null;
 if (empty($errores)) {
-    $res = actualizarEstiloUsuarioBD((int)$datosUsuario['id'], (int)$idEstilo);
-    if (!$res['ok']) {
-        $errores[] = $res['error'];
+    if ($datosUsuario && !empty($datosUsuario['id']) && obtenerConexionBD() !== null) {
+        $res = actualizarEstiloUsuarioBD((int)$datosUsuario['id'], (int)$idEstilo);
+        if (!$res['ok']) {
+            $errores[] = $res['error'];
+        } else {
+            $estiloSeleccionado = $res['estilo'];
+            $guardadoEnBD = true;
+            $_SESSION['estilo'] = $estiloSeleccionado['Fichero'];
+        }
     } else {
-        $estiloSeleccionado = $res['estilo'];
-        // Actualizar sesión ANTES de cargar cabecera.php para aplicar el nuevo CSS de inmediato
-        $_SESSION['estilo'] = $estiloSeleccionado['Fichero'];
+        // Modo respaldo local sin MySQL: aplicar el estilo en la sesión actual
+        foreach (obtenerEstilosBD() as $est) {
+            if ((int)$est['IdEstilo'] === (int)$idEstilo) {
+                $estiloSeleccionado = $est;
+                break;
+            }
+        }
+        if ($estiloSeleccionado === null) {
+            $errores[] = 'El estilo seleccionado no existe en el sistema.';
+        } else {
+            $_SESSION['estilo'] = $estiloSeleccionado['Fichero'];
+        }
     }
 }
 
@@ -54,7 +66,13 @@ require_once(__DIR__ . '/../php/inicio.php');
     <main id="contenido-principal">
         <section>
             <h2><i class="fa-solid fa-circle-check" role="img" aria-label="Éxito"></i> Configuración modificada</h2>
-            <p>Tu preferencia de estilo visual se ha guardado correctamente en la base de datos y ya está aplicada en esta página.</p>
+            <p>
+                <?php if ($guardadoEnBD): ?>
+                    Tu preferencia de estilo visual se ha guardado correctamente en la base de datos y ya está aplicada en esta página.
+                <?php else: ?>
+                    Tu preferencia de estilo visual se ha aplicado correctamente a tu sesión actual.
+                <?php endif; ?>
+            </p>
 
             <fieldset>
                 <legend>Nuevo estilo seleccionado</legend>
