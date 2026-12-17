@@ -219,12 +219,17 @@ img[alt*="perfil"] {
     display: block !important;
 }
 
-/* Evitar que el último párrafo del perfil herede el tamaño gigante del precio de anuncios */
-#userSection article p:last-of-type {
-    font-size: 1rem !important;
+/* Mismo margen de 1.25rem que los párrafos dentro de la tarjeta de Mi perfil */
+#userSection article > img:first-child {
+    margin: 1.25rem 1.25rem 1rem 1.25rem !important;
+}
+
+/* Evitar que el último párrafo del perfil herede el tamaño gigante y color del precio de anuncios */
+#userSection article > p:last-of-type {
+    font-size: var(--tamano-fuente-tarjeta-texto) !important;
     font-weight: 400 !important;
-    color: var(--color-texto) !important;
-    margin-top: 0.35rem !important;
+    color: var(--color-texto-suave) !important;
+    margin: 0 1.25rem 1.25rem 1.25rem !important;
 }
 
 /* Mensajes desplegables (Centro de mensajes y Mensajes de anuncio) */
