@@ -65,9 +65,6 @@ require_once(__DIR__ . '/../php/inicio.php');
                 <h2><i class="fa-solid fa-house-chimney" role="img" aria-label="Anuncio"></i> Ficha del Inmueble (Panel Privado)</h2>
                 <p>Identificador de anuncio: <strong>#<?= $id; ?></strong></p>
             </div>
-            <div>
-                <a href="anadirFoto.php?id=<?= $id; ?>" class="conBorde"><i class="fa-solid fa-camera" role="img" aria-label="Añadir foto"></i> Añadir foto a este anuncio</a>
-            </div>
         </header>
 
         <?php require(__DIR__ . '/../php/ficha_anuncio.php'); ?>

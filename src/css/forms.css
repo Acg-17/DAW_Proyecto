@@ -141,10 +141,37 @@ input[type="color"] {
 }
 
 input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
     display: block;
     width: 100%;
-    margin: var(--espacio-sm) 0;
-    accent-color: var(--color-primario);
+    height: 6px;
+    margin: 0.85rem 0;
+    background: var(--color-borde);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-primario);
+    border: 2px solid var(--color-superficie);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-primario);
+    border: 2px solid var(--color-superficie);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     cursor: pointer;
 }
 

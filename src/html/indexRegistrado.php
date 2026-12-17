@@ -28,7 +28,6 @@ require_once(__DIR__ . '/../php/inicio.php');
             <?php require(__DIR__ . '/../php/bloque_destacados.php'); ?>
 
             <h2>Últimos anuncios publicados</h2>
-            <p>Listado actualizado de inmuebles disponibles en HabitaQ.</p>
 
             <?php
             $ultimosAnuncios = obtenerUltimosAnunciosBD(5);

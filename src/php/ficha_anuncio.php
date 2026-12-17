@@ -32,19 +32,18 @@ $urlGaleria = !empty($esVistaPrivada) ? 'verFotosPrivado.php?id=' . (int)$id : '
     </ul>
 
     <?php if (!empty($anuncio['Fotos'])): ?>
-        <p><strong>Galería de fotografías:</strong></p>
-        <p>
-            <?php foreach ($anuncio['Fotos'] as $foto): ?>
-                <a href="<?= e($urlGaleria); ?>" title="<?= e($foto['Titulo'] ?: 'Ver fotos'); ?>">
-                    <img src="<?= e($foto['Foto']); ?>" alt="<?= e($foto['Alternativo'] ?: 'Foto miniatura'); ?>" width="76" height="56" style="display: inline-block; margin-right: 0.5rem; object-fit: cover; border-radius: 4px;">
-                </a>
-            <?php endforeach; ?>
-        </p>
-        <p>
+        <div style="margin: 1.25rem 0;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+                <?php foreach ($anuncio['Fotos'] as $foto): ?>
+                    <a href="<?= e($urlGaleria); ?>" title="<?= e($foto['Titulo'] ?: 'Ver fotos'); ?>">
+                        <img src="<?= e($foto['Foto']); ?>" alt="<?= e($foto['Alternativo'] ?: 'Foto miniatura'); ?>" width="76" height="56" style="display: block; object-fit: cover; border-radius: 4px;">
+                    </a>
+                <?php endforeach; ?>
+            </div>
             <a href="<?= e($urlGaleria); ?>" class="conBorde">
                 <i class="fa-solid fa-images" role="img" aria-label="Fotos"></i> Ver galería completa (<?= count($anuncio['Fotos']); ?> fotos)
             </a>
-        </p>
+        </div>
     <?php endif; ?>
 
     <p>
@@ -54,30 +53,33 @@ $urlGaleria = !empty($esVistaPrivada) ? 'verFotosPrivado.php?id=' . (int)$id : '
         </a>
     </p>
 
-    <div class="acciones-detalle" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-        <?php if (!empty($esVistaPrivada)): ?>
-            <a href="modificarAnuncio.php?id=<?= (int)$id; ?>" class="conBorde">
-                <i class="fa-solid fa-pen-to-square" role="img" aria-label="Modificar"></i> Modificar anuncio
-            </a>
-            <a href="eliminarAnuncio.php?id=<?= (int)$id; ?>" class="conBorde">
-                <i class="fa-solid fa-trash" role="img" aria-label="Eliminar"></i> Eliminar anuncio
-            </a>
-            <a href="anadirFoto.php?id=<?= (int)$id; ?>" class="conBorde">
-                <i class="fa-solid fa-camera" role="img" aria-label="Añadir foto"></i> Añadir foto a este anuncio
-            </a>
-            <a href="<?= e($urlGaleria); ?>" class="conBorde">
-                <i class="fa-solid fa-images" role="img" aria-label="Ver fotos"></i> Ver fotos del anuncio
-            </a>
-            <a href="mensajesAnuncio.php?id=<?= (int)$id; ?>" class="conBorde">
-                <i class="fa-solid fa-envelope-open-text" role="img" aria-label="Mensajes"></i> Ver mensajes recibidos
-            </a>
-            <a href="misAnuncios.php" class="conBorde">
-                <i class="fa-solid fa-list-check" role="img" aria-label="Mis Anuncios"></i> Volver a mis anuncios
-            </a>
-            <a href="menuUsuario.php" class="conBorde">
-                <i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Panel de usuario
-            </a>
-        <?php else: ?>
+    <?php if (!empty($esVistaPrivada)): ?>
+        <div class="acciones-gestion-anuncio" style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--color-borde);">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+                <a href="modificarAnuncio.php?id=<?= (int)$id; ?>" class="conBorde" style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-pen-to-square" role="img" aria-label="Modificar"></i> Modificar anuncio
+                </a>
+                <a href="anadirFoto.php?id=<?= (int)$id; ?>" class="conBorde" style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-camera" role="img" aria-label="Añadir foto"></i> Añadir foto
+                </a>
+                <a href="mensajesAnuncio.php?id=<?= (int)$id; ?>" class="conBorde" style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-envelope-open-text" role="img" aria-label="Mensajes"></i> Ver mensajes
+                </a>
+                <a href="eliminarAnuncio.php?id=<?= (int)$id; ?>" class="conBorde" style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-trash" role="img" aria-label="Eliminar"></i> Eliminar anuncio
+                </a>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="misAnuncios.php" class="conBorde">
+                    <i class="fa-solid fa-arrow-left" role="img" aria-label="Mis Anuncios"></i> Volver a mis anuncios
+                </a>
+                <a href="menuUsuario.php" class="conBorde">
+                    <i class="fa-solid fa-user" role="img" aria-label="Perfil"></i> Panel de usuario
+                </a>
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="acciones-detalle" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
             <?php
                 $usuarioLogueado = $_SESSION['usuario'] ?? '';
                 $esPropioAnuncio = ($usuarioLogueado !== '' && strcasecmp($usuarioLogueado, (string)($anuncio['NomUsuario'] ?? '')) === 0);
@@ -94,6 +96,6 @@ $urlGaleria = !empty($esVistaPrivada) ? 'verFotosPrivado.php?id=' . (int)$id : '
             <a href="resultadoBusqueda.php" class="conBorde">
                 <i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a los resultados
             </a>
-        <?php endif; ?>
-    </div>
+        </div>
+    <?php endif; ?>
 </article>

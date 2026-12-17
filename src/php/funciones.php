@@ -682,113 +682,6 @@ function obtenerUltimosAnunciosBD($limite = 5)
     }
 }
 
-function obtenerCatalogoRespaldoAnuncios()
-{
-    return [
-        1 => [
-            'IdAnuncio' => 1, 'Titulo' => 'Casa moderna con jardín', 'Precio' => 285000.00,
-            'Descripcion' => 'Casa moderna y luminosa, completamente equipada, con amplios espacios interiores, jardín privado y excelente distribución en zona residencial tranquila.',
-            'Ciudad' => 'Valencia', 'NomPais' => 'España', 'TipoVivienda' => 'Vivienda', 'TipoAnuncio' => 'Venta',
-            'Superficie' => 180.00, 'NHabitaciones' => 3, 'NBanyos' => 2, 'Planta' => 2, 'Anyo' => 2020,
-            'FPrincipal' => '../img/casa1.png', 'Alternativo' => 'Fachada exterior de casa moderna con jardín privado',
-            'FRegistro' => '2026-09-15 10:00:00', 'UsuarioId' => 2, 'NomUsuario' => 'Antonio', 'EmailVendedor' => 'antonio@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 1, 'Titulo' => 'Jardín trasero', 'Foto' => '../img/casa2.png', 'Alternativo' => 'Jardín trasero con césped y zona de descanso'],
-                ['IdFoto' => 2, 'Titulo' => 'Salón principal', 'Foto' => '../img/casa3.png', 'Alternativo' => 'Salón principal amplio con iluminación natural'],
-            ],
-        ],
-        2 => [
-            'IdAnuncio' => 2, 'Titulo' => 'Chalet exclusivo junto al mar', 'Precio' => 420000.00,
-            'Descripcion' => 'Chalet mediterráneo con vistas panorámicas a la costa, acabados de primera calidad, piscina privada y acceso directo a calas.',
-            'Ciudad' => 'Alicante', 'NomPais' => 'España', 'TipoVivienda' => 'Vivienda', 'TipoAnuncio' => 'Venta',
-            'Superficie' => 250.00, 'NHabitaciones' => 4, 'NBanyos' => 3, 'Planta' => 0, 'Anyo' => 2022,
-            'FPrincipal' => '../img/casa2.png', 'Alternativo' => 'Vista frontal de chalet exclusivo junto al mar',
-            'FRegistro' => '2026-09-18 12:20:00', 'UsuarioId' => 1, 'NomUsuario' => 'Pau', 'EmailVendedor' => 'pau@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 3, 'Titulo' => 'Piscina exterior', 'Foto' => '../img/casa1.png', 'Alternativo' => 'Piscina privada rodeada de terraza solárium'],
-                ['IdFoto' => 4, 'Titulo' => 'Porche cubierto', 'Foto' => '../img/casa4.png', 'Alternativo' => 'Porche cubierto con mobiliario de exterior'],
-            ],
-        ],
-        3 => [
-            'IdAnuncio' => 3, 'Titulo' => 'Casa rural de montaña', 'Precio' => 950.00,
-            'Descripcion' => 'Acogedora vivienda rústica en alquiler de larga temporada, con chimenea, terraza orientada al sur y vistas a la sierra.',
-            'Ciudad' => 'Granada', 'NomPais' => 'España', 'TipoVivienda' => 'Vivienda', 'TipoAnuncio' => 'Alquiler',
-            'Superficie' => 140.00, 'NHabitaciones' => 3, 'NBanyos' => 1, 'Planta' => 0, 'Anyo' => 1998,
-            'FPrincipal' => '../img/casa3.png', 'Alternativo' => 'Casa rural rodeada de pinos en zona de montaña',
-            'FRegistro' => '2026-09-20 17:05:00', 'UsuarioId' => 3, 'NomUsuario' => 'DonPepito', 'EmailVendedor' => 'donpepito@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 5, 'Titulo' => 'Chimenea rústica', 'Foto' => '../img/casa5.png', 'Alternativo' => 'Zona de estar con chimenea de piedra natural'],
-            ],
-        ],
-        4 => [
-            'IdAnuncio' => 4, 'Titulo' => 'Ático céntrico con terraza', 'Precio' => 310000.00,
-            'Descripcion' => 'Promoción de obra nueva en pleno centro con terraza privada de 40 metros cuadrados, aerotermia y calificación energética A.',
-            'Ciudad' => 'Madrid', 'NomPais' => 'España', 'TipoVivienda' => 'Obra nueva', 'TipoAnuncio' => 'Venta',
-            'Superficie' => 115.00, 'NHabitaciones' => 2, 'NBanyos' => 2, 'Planta' => 6, 'Anyo' => 2025,
-            'FPrincipal' => '../img/casa4.png', 'Alternativo' => 'Ático de obra nueva con amplia terraza urbana',
-            'FRegistro' => '2026-09-22 09:30:00', 'UsuarioId' => 4, 'NomUsuario' => 'DonJosé', 'EmailVendedor' => 'donjose@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 6, 'Titulo' => 'Terraza panorámica', 'Foto' => '../img/casa1.png', 'Alternativo' => 'Terraza en planta alta con vistas a la ciudad'],
-            ],
-        ],
-        5 => [
-            'IdAnuncio' => 5, 'Titulo' => 'Dúplex de diseño', 'Precio' => 1450.00,
-            'Descripcion' => 'Dúplex reformado con doble altura, grandes ventanales, cocina abierta equipada y excelente comunicación con transporte público.',
-            'Ciudad' => 'Barcelona', 'NomPais' => 'España', 'TipoVivienda' => 'Vivienda', 'TipoAnuncio' => 'Alquiler',
-            'Superficie' => 130.00, 'NHabitaciones' => 3, 'NBanyos' => 2, 'Planta' => 4, 'Anyo' => 2018,
-            'FPrincipal' => '../img/casa5.png', 'Alternativo' => 'Salón luminoso de dúplex de diseño contemporáneo',
-            'FRegistro' => '2026-09-25 18:40:00', 'UsuarioId' => 1, 'NomUsuario' => 'Pau', 'EmailVendedor' => 'pau@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 7, 'Titulo' => 'Cocina abierta', 'Foto' => '../img/casa2.png', 'Alternativo' => 'Cocina moderna integrada en el salón comedor'],
-            ],
-        ],
-        6 => [
-            'IdAnuncio' => 6, 'Titulo' => 'Oficina luminosa en centro financiero', 'Precio' => 1100.00,
-            'Descripcion' => 'Espacio de oficina listo para entrar a trabajar, con sala de reuniones acristalada, climatización por conductos y fibra óptica.',
-            'Ciudad' => 'Alicante', 'NomPais' => 'España', 'TipoVivienda' => 'Oficina', 'TipoAnuncio' => 'Alquiler',
-            'Superficie' => 95.00, 'NHabitaciones' => 2, 'NBanyos' => 1, 'Planta' => 3, 'Anyo' => 2016,
-            'FPrincipal' => '../img/casa1.png', 'Alternativo' => 'Oficina diáfana con grandes ventanales en avenida',
-            'FRegistro' => '2026-09-27 11:10:00', 'UsuarioId' => 2, 'NomUsuario' => 'Antonio', 'EmailVendedor' => 'antonio@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 8, 'Titulo' => 'Sala de reuniones', 'Foto' => '../img/casa4.png', 'Alternativo' => 'Sala de juntas luminosa con mesa para ocho personas'],
-            ],
-        ],
-        7 => [
-            'IdAnuncio' => 7, 'Titulo' => 'Local comercial en zona peatonal', 'Precio' => 1600.00,
-            'Descripcion' => 'Local comercial en esquina con amplia fachada acristalada, almacén independiente y salida de humos autorizada.',
-            'Ciudad' => 'París', 'NomPais' => 'Francia', 'TipoVivienda' => 'Local', 'TipoAnuncio' => 'Alquiler',
-            'Superficie' => 120.00, 'NHabitaciones' => 0, 'NBanyos' => 1, 'Planta' => 0, 'Anyo' => 2010,
-            'FPrincipal' => '../img/casa2.png', 'Alternativo' => 'Local comercial a pie de calle con escaparate',
-            'FRegistro' => '2026-09-29 15:00:00', 'UsuarioId' => 3, 'NomUsuario' => 'DonPepito', 'EmailVendedor' => 'donpepito@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 9, 'Titulo' => 'Escaparate principal', 'Foto' => '../img/casa5.png', 'Alternativo' => 'Fachada acristalada del local comercial en esquina'],
-            ],
-        ],
-        8 => [
-            'IdAnuncio' => 8, 'Titulo' => 'Plaza de garaje doble en centro', 'Precio' => 24500.00,
-            'Descripcion' => 'Plaza de garaje cerrada para vehículo grande y motocicleta, con puerta automática y vigilancia 24 horas.',
-            'Ciudad' => 'Lisboa', 'NomPais' => 'Portugal', 'TipoVivienda' => 'Garaje', 'TipoAnuncio' => 'Venta',
-            'Superficie' => 28.00, 'NHabitaciones' => 0, 'NBanyos' => 0, 'Planta' => -1, 'Anyo' => 2019,
-            'FPrincipal' => '../img/casa3.png', 'Alternativo' => 'Plaza de garaje amplia en sótano con acceso fácil',
-            'FRegistro' => '2026-10-01 08:50:00', 'UsuarioId' => 4, 'NomUsuario' => 'DonJosé', 'EmailVendedor' => 'donjose@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 11, 'Titulo' => 'Acceso al garaje', 'Foto' => '../img/casa3.png', 'Alternativo' => 'Plaza de garaje amplia en sótano con acceso fácil'],
-            ],
-        ],
-        9 => [
-            'IdAnuncio' => 9, 'Titulo' => 'Vivienda de obra nueva en Roma', 'Precio' => 365000.00,
-            'Descripcion' => 'Residencia de reciente construcción en barrio tranquilo, materiales sostenibles, garaje privado y patio interior ajardinado.',
-            'Ciudad' => 'Roma', 'NomPais' => 'Italia', 'TipoVivienda' => 'Obra nueva', 'TipoAnuncio' => 'Venta',
-            'Superficie' => 165.00, 'NHabitaciones' => 3, 'NBanyos' => 2, 'Planta' => 1, 'Anyo' => 2026,
-            'FPrincipal' => '../img/casa4.png', 'Alternativo' => 'Vivienda unifamiliar de obra nueva con jardín',
-            'FRegistro' => '2026-10-03 19:15:00', 'UsuarioId' => 1, 'NomUsuario' => 'Pau', 'EmailVendedor' => 'pau@habitaq.com',
-            'Fotos' => [
-                ['IdFoto' => 10, 'Titulo' => 'Patio interior', 'Foto' => '../img/casa3.png', 'Alternativo' => 'Patio ajardinado de la vivienda de obra nueva'],
-            ],
-        ],
-    ];
-}
-
 function obtenerDetalleAnuncioBD($idAnuncio)
 {
     $idAnuncio = (int)$idAnuncio;
@@ -798,8 +691,7 @@ function obtenerDetalleAnuncioBD($idAnuncio)
 
     $db = obtenerConexionBD();
     if (!$db) {
-        $catalogo = obtenerCatalogoRespaldoAnuncios();
-        return $catalogo[$idAnuncio] ?? null;
+        return null;
     }
 
     try {
@@ -1087,13 +979,6 @@ function obtenerFotosAnuncioBD($idAnuncio)
 
     $db = obtenerConexionBD();
     if (!$db) {
-        $catalogo = obtenerCatalogoRespaldoAnuncios();
-        if (isset($catalogo[$idAnuncio])) {
-            $ad = $catalogo[$idAnuncio];
-            $ad['NomTVivienda'] = $ad['TipoVivienda'];
-            $ad['NomTAnuncio']  = $ad['TipoAnuncio'];
-            return $ad;
-        }
         return null;
     }
 
