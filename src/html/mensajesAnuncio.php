@@ -1,7 +1,7 @@
 <?php
 /**
  * Página "Mensajes" de un anuncio (Área privada) - HabitaQ
- * Muestra la información básica del anuncio y todos los mensajes recibidos en él.
+ * Muestra la información básica del anuncio y los mensajes recibidos como tarjetas desplegables.
  */
 require_once(__DIR__ . '/../php/comprobarAcceso.php');
 require_once(__DIR__ . '/../php/funciones.php');
@@ -53,45 +53,38 @@ require_once(__DIR__ . '/../php/inicio.php');
         </section>
 
         <section>
-            <h3><i class="fa-solid fa-inbox" role="img" aria-label="Recibidos"></i> Listado de mensajes recibidos</h3>
+            <h3><i class="fa-solid fa-inbox" role="img" aria-label="Recibidos"></i> Mensajes recibidos (<?= $totalMensajes; ?>)</h3>
 
             <?php if ($totalMensajes > 0): ?>
-                <table style="width: 100%; margin-top: 1rem;">
-                    <caption>Mensajes recibidos para este inmueble</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Remitente</th>
-                            <th scope="col">Tipo de mensaje</th>
-                            <th scope="col">Texto</th>
-                            <th scope="col">Fecha</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($mensajes as $msg): ?>
-                            <tr>
-                                <td><strong><?= e($msg['Remitente'] ?? 'Usuario'); ?></strong></td>
-                                <td><?= e($msg['NomTMensaje'] ?? 'Consulta'); ?></td>
-                                <td><?= nl2br(e($msg['Texto'] ?? '')); ?></td>
-                                <td><?= !empty($msg['FRegistro']) ? date('d/m/Y H:i', strtotime($msg['FRegistro'])) : ''; ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                <div class="lista-mensajes">
+                    <?php foreach ($mensajes as $idx => $msg): ?>
+                        <details class="mensaje-desplegable" <?= $idx === 0 ? 'open' : ''; ?>>
+                            <summary>
+                                <div class="mensaje-resumen-izq">
+                                    <strong><?= e($msg['Remitente']); ?></strong>
+                                    <span class="mensaje-badge"><?= e($msg['NomTMensaje']); ?></span>
+                                </div>
+                                <div class="mensaje-resumen-der">
+                                    <span><?= !empty($msg['FRegistro']) ? date('d/m/Y H:i', strtotime($msg['FRegistro'])) : ''; ?></span>
+                                    <i class="fa-solid fa-chevron-down" role="img" aria-label="Desplegar"></i>
+                                </div>
+                            </summary>
+                            <div class="mensaje-cuerpo">
+                                <p><?= nl2br(e($msg['Texto'])); ?></p>
+                            </div>
+                        </details>
+                    <?php endforeach; ?>
+                </div>
             <?php else: ?>
-                <p style="padding: 1.5rem; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-borde);">
-                    Este anuncio no ha recibido ningún mensaje todavía.
-                </p>
+                <p>Este anuncio todavía no ha recibido ningún mensaje.</p>
             <?php endif; ?>
 
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
                 <a href="verAnuncio.php?id=<?= $id; ?>" class="conBorde">
-                    <i class="fa-solid fa-arrow-left" role="img" aria-label="Volver"></i> Volver a ver anuncio
+                    <i class="fa-solid fa-eye" role="img" aria-label="Anuncio"></i> Volver al anuncio
                 </a>
                 <a href="misAnuncios.php" class="conBorde">
-                    <i class="fa-solid fa-list-check" role="img" aria-label="Mis anuncios"></i> Volver a mis anuncios
-                </a>
-                <a href="misMensajes.php" class="conBorde">
-                    <i class="fa-solid fa-envelope" role="img" aria-label="Centro de mensajes"></i> Todos mis mensajes
+                    <i class="fa-solid fa-list-check" role="img" aria-label="Mis Anuncios"></i> Ir a mis anuncios
                 </a>
             </div>
         </section>

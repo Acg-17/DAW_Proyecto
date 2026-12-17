@@ -35,7 +35,7 @@ require_once(__DIR__ . '/../php/inicio.php');
             <p style="color: var(--color-texto-suave); margin-bottom: 1rem;">Información detallada de tu cuenta y opciones de gestión personal.</p>
 
             <article>
-                <img src="<?= e($fotoPerfilUrl); ?>" alt="Foto de perfil de <?= e($datosUsuario['nombre']); ?>" class="avatar-usuario" style="width: 120px; height: 120px; max-width: 120px; max-height: 120px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%; border: 3px solid var(--color-primario); display: block; margin-bottom: 1rem;">
+                <img src="<?= e($fotoPerfilUrl); ?>" alt="Foto de perfil de <?= e($datosUsuario['nombre']); ?>" class="avatar-usuario">
                 <p>Usuario: <strong><?= e($datosUsuario['usuario']); ?></strong></p>
                 <p>Correo electrónico: <strong><?= e($datosUsuario['email']); ?></strong></p>
                 <p>Sexo: <strong><?= e($datosUsuario['sexo']); ?></strong></p>

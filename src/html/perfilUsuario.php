@@ -61,7 +61,7 @@ require_once(__DIR__ . '/../php/inicio.php');
     <main id="contenido-principal">
         <section style="background-color: var(--color-superficie); border-left: 4px solid var(--color-primario); display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
             <div>
-                <img src="<?= e($perfil['Foto'] ?: '../img/user.png'); ?>" alt="Avatar de <?= e($perfil['NomUsuario']); ?>" width="110" height="110" style="border-radius: 50%; object-fit: cover; border: 3px solid var(--color-borde);">
+                <img src="<?= e($perfil['Foto'] ?: '../img/user.png'); ?>" alt="Avatar de <?= e($perfil['NomUsuario']); ?>" class="avatar-usuario">
             </div>
             <div>
                 <h2>Perfil del anunciante: <?= e($perfil['NomUsuario']); ?></h2>

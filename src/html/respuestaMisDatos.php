@@ -107,7 +107,7 @@ require_once(__DIR__ . '/../php/inicio.php');
             <fieldset>
                 <legend>Resumen de datos actualizados</legend>
                 <div style="margin-bottom: 1rem;">
-                    <img src="<?= e($fotoFinalMostrar); ?>" alt="Foto de perfil de <?= e($datos['usuario']); ?>" style="width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 3px solid var(--color-primario); display: block;">
+                    <img src="<?= e($fotoFinalMostrar); ?>" alt="Foto de perfil de <?= e($datos['usuario']); ?>" class="avatar-usuario">
                     <?php if ($actualizarFoto && $rutaFotoNueva !== null): ?>
                         <small>Fotografía de perfil actualizada correctamente.</small>
                     <?php elseif ($actualizarFoto && $rutaFotoNueva === null): ?>

@@ -60,7 +60,7 @@ $tieneFotoPropia = !empty($valFotoActual) && ($valFotoActual !== RUTA_ICONO_USUA
         <?php if ($esEdicion): ?>
             <div style="margin: 1rem 0; padding: 1rem; border: 1px solid var(--color-borde); border-radius: var(--radio-borde-sm, 6px); background: var(--color-superficie);">
                 <p style="margin-top: 0;"><strong>Fotografía de perfil actual:</strong></p>
-                <img src="<?= e($fotoActualUrl); ?>" alt="Foto de perfil actual" style="width: 96px; height: 96px; object-fit: cover; border-radius: 50%; border: 2px solid var(--color-primario); display: block; margin-bottom: 0.75rem;">
+                <img src="<?= e($fotoActualUrl); ?>" alt="Foto de perfil actual" class="avatar-usuario">
                 <label for="foto">Subir nueva fotografía de perfil (opcional, reemplaza la actual):</label>
                 <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/gif,image/webp">
 
